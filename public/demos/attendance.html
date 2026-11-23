@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GU TECH Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1F4F9; --surface:#FFFFFF; --ink:#14213D; --muted:#56627C; --line:#DCE2EC;
+  --brand:#1F3A93; --brand-ink:#FFFFFF; --class:#DCE4FA; --focus:#1F3A93;
+  --present:#177A4E; --late:#E0A126; --absent:#C4403D;
+  --ok-bg:#E1F3E9; --ok-ink:#0F5A38; --warn-bg:#FBEFD3; --warn-ink:#7A4E00; --bad-bg:#FADFDE; --bad-ink:#8E2321;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1526; --surface:#172039; --ink:#E7ECF7; --muted:#A0ABC6; --line:#2A3556;
+    --brand:#6C88F5; --brand-ink:#0B1226; --class:#25346B; --focus:#9FB3FF;
+    --present:#2FAE7A; --late:#E8B13F; --absent:#E06A67;
+    --ok-bg:#12382A; --ok-ink:#8FE3B9; --warn-bg:#41330F; --warn-ink:#F3D186; --bad-bg:#431B1B; --bad-ink:#F6A9A7;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1526; --surface:#172039; --ink:#E7ECF7; --muted:#A0ABC6; --line:#2A3556;
+  --brand:#6C88F5; --brand-ink:#0B1226; --class:#25346B; --focus:#9FB3FF;
+  --present:#2FAE7A; --late:#E8B13F; --absent:#E06A67;
+  --ok-bg:#12382A; --ok-ink:#8FE3B9; --warn-bg:#41330F; --warn-ink:#F3D186; --bad-bg:#431B1B; --bad-ink:#F6A9A7;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand-name{font-family:"Familjen Grotesk","Trebuchet MS",system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1}
+h2{font-size:24px;margin-bottom:4px}
+h3{font-size:17px}
+p{margin:0}
+.muted{color:var(--muted)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:36px;height:36px;border-radius:10px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font:700 14px "Familjen Grotesk",sans-serif}
+.brand-name{font-size:18px;font-weight:700;line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.right{display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto}
+.tab{padding:10px 14px;border:0;background:none;color:var(--muted);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-current="page"]{color:var(--brand);border-bottom-color:var(--brand)}
+.bell{position:relative;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 10px;font-weight:600}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--absent);color:#fff;font-size:12px;text-align:center}
+
+/* generic */
+main{padding:24px 0 40px}
+.stack>*+*{margin-top:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.between{justify-content:space-between}
+.btn{border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);padding:9px 16px;border-radius:10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--brand)}
+.btn.danger{border-color:var(--absent);background:transparent;color:var(--absent)}
+.btn.small{padding:5px 10px;font-size:13px}
+.x{border:0;background:none;color:var(--absent);font-weight:700;padding:0 4px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px}
+.msg.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.msg.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-ink)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.pill.idle{background:var(--line);color:var(--muted)}
+.bar{height:10px;border-radius:99px;background:var(--line);position:relative}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--present)}
+.bar.warn i{background:var(--late)}
+.bar.bad i{background:var(--absent)}
+.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.big{font:700 40px/1 "Familjen Grotesk",sans-serif}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+
+/* day timeline (the bell strip) */
+.tl-wrap{position:relative;padding-bottom:22px}
+.tl{position:relative;height:60px;border-radius:12px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.blk{position:absolute;top:8px;bottom:8px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;overflow:hidden;white-space:nowrap}
+.blk.mine{background:var(--brand);color:var(--brand-ink)}
+.blk.other{background:var(--class);color:var(--muted);font-weight:500}
+.blk.brk{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line) 4px 5px)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--absent);z-index:2}
+.tl-lab{position:absolute;left:0;right:0;bottom:0;height:18px;font-size:11px;color:var(--muted)}
+.tl-lab span{position:absolute;white-space:nowrap}
+
+/* timetable grid */
+.tt th.time{white-space:nowrap;font-size:13px;color:var(--muted);min-width:96px}
+.tt td.cell{min-width:140px;vertical-align:top;border-left:1px solid var(--line)}
+.tt th.today,.tt td.today{background:color-mix(in srgb,var(--brand) 7%,transparent)}
+.cell .c{margin-bottom:6px}
+.cell .c b{display:block}
+.cell .c span{display:block;font-size:13px;color:var(--muted)}
+.tt tr.brk td{padding:2px 12px;font-size:12px;color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}
+
+/* attendance sheet */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:7px 12px;border:0;border-right:1px solid var(--line);background:var(--surface);font-weight:600}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"].p{background:var(--present);color:#fff}
+.seg button[aria-pressed="true"].l{background:var(--late);color:#1B1300}
+.seg button[aria-pressed="true"].a{background:var(--absent);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:10px;text-align:left}
+.chip[aria-pressed="true"]{border-color:var(--brand);background:var(--class)}
+.chip span{display:block;font-size:12px;color:var(--muted)}
+.note{border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;justify-content:space-between}
+.note.unread{font-weight:600}
+.note time{font-size:12px;color:var(--muted);white-space:nowrap;font-weight:400}
+details summary{cursor:pointer;font-weight:600}
+
+/* login */
+.login{min-height:100vh;display:grid;gap:28px;align-content:center;padding:28px 16px;max-width:980px;margin:0 auto}
+@media (min-width:860px){.login{grid-template-columns:1.1fr .9fr;align-items:center}}
+.demo{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* footer + toast */
+.foot{padding:14px 16px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.foot .row{gap:10px}
+.foot input{width:auto}
+#toasts{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;justify-items:center;z-index:50;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;max-width:520px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:no-preference){.toast{animation:pop .25s ease-out}}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<noscript>This app needs JavaScript.</noscript>
+<script>
+"use strict";
+/* ============ helpers ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const rid = () => Math.random().toString(36).slice(2, 9);
+const DAYS = ["Mon","Tue","Wed","Thu","Fri"];
+const KEY = "gutech_attendance_v1", SKEY = "gutech_session_v1";
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseYmd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const fmt12 = m => { const h = Math.floor(m / 60) % 24, mm = m % 60; return (h % 12 || 12) + ":" + pad(mm) + " " + (h < 12 ? "AM" : "PM"); };
+const fmtDate = s => parseYmd(s).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+const fmtPct = p => p == null ? "-" : (Math.round(p * 10) / 10) + "%";
+
+let S, session = null;
+let ui = { view: "today", sheet: null, ttFilter: "", msg: null, loginErr: "", confirmReset: false };
+
+/* ============ state ============ */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function seed(){
+  const rng = mulberry(2026);
+  const st = {
+    settings:{ start:"08:30", classMin:85, breakMin:15, slots:5, lateWeight:0.5, minPct:75, remindMin:10, offsetMs:0 },
+    users:[
+      {id:"a1",name:"Registrar Office",role:"admin",username:"admin",password:"admin123"},
+      {id:"t1",name:"Dr. Ayesha Khan",role:"teacher",username:"ayesha",password:"teacher123"},
+      {id:"t2",name:"Prof. Bilal Ahmed",role:"teacher",username:"bilal",password:"teacher123"},
+      {id:"t3",name:"Ms. Sara Malik",role:"teacher",username:"sara",password:"teacher123"},
+      {id:"s1",name:"Ali Raza",role:"student",username:"ali",password:"student123",no:"GU-26-001"},
+      {id:"s2",name:"Hina Tariq",role:"student",username:"hina",password:"student123",no:"GU-26-002"},
+      {id:"s3",name:"Usman Sheikh",role:"student",username:"usman",password:"student123",no:"GU-26-003"},
+      {id:"s4",name:"Fatima Noor",role:"student",username:"fatima",password:"student123",no:"GU-26-004"},
+      {id:"s5",name:"Zain Abbas",role:"student",username:"zain",password:"student123",no:"GU-26-005"},
+      {id:"s6",name:"Maryam Iqbal",role:"student",username:"maryam",password:"student123",no:"GU-26-006"}
+    ],
+    courses:[
+      {id:"c1",code:"CS101",name:"Programming Fundamentals",teacherId:"t1"},
+      {id:"c2",code:"CS201",name:"Data Structures",teacherId:"t1"},
+      {id:"c3",code:"CS230",name:"Web Engineering",teacherId:"t2"},
+      {id:"c4",code:"CS250",name:"Database Systems",teacherId:"t2"},
+      {id:"c5",code:"MT101",name:"Calculus",teacherId:"t3"}
+    ],
+    timetable:[
+      {id:"e1",courseId:"c1",day:1,slot:1,room:"R-101"},{id:"e2",courseId:"c1",day:3,slot:1,room:"R-101"},
+      {id:"e3",courseId:"c2",day:1,slot:2,room:"R-204"},{id:"e4",courseId:"c2",day:4,slot:2,room:"R-204"},
+      {id:"e5",courseId:"c3",day:2,slot:1,room:"Lab-3"},{id:"e6",courseId:"c3",day:4,slot:1,room:"Lab-3"},
+      {id:"e7",courseId:"c4",day:1,slot:3,room:"R-110"},{id:"e8",courseId:"c4",day:3,slot:3,room:"R-110"},
+      {id:"e9",courseId:"c5",day:2,slot:2,room:"R-101"},{id:"e10",courseId:"c5",day:5,slot:1,room:"R-101"},
+      {id:"e11",courseId:"c5",day:3,slot:2,room:"R-101"}
+    ],
+    enroll:[],
+    sessions:{}, notes:[], reminded:{}, audit:[], requests:[]
+  };
+  const all = ["s1","s2","s3","s4","s5","s6"];
+  all.forEach(s => ["c1","c3","c5"].forEach(c => st.enroll.push({studentId:s,courseId:c})));
+  ["s1","s2","s3","s5"].forEach(s => st.enroll.push({studentId:s,courseId:"c2"}));
+  ["s2","s4","s6"].forEach(s => st.enroll.push({studentId:s,courseId:"c4"}));
+  const rel = [0.97,0.9,0.8,0.7,0.86,0.6];
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let back = 28; back >= 1; back--) {
+    const d = new Date(today); d.setDate(d.getDate() - back);
+    const dow = d.getDay(); if (dow < 1 || dow > 5) continue;
+    st.timetable.filter(e => e.day === dow).forEach(e => {
+      const marks = {};
+      st.enroll.filter(x => x.courseId === e.courseId).forEach(x => {
+        const r = rng(), p = rel[all.indexOf(x.studentId)];
+        marks[x.studentId] = r < p * .88 ? "P" : r < p ? "L" : "A";
+      });
+      st.sessions[ymd(d) + "|" + e.id] = { courseId:e.courseId, ttId:e.id, date:ymd(d), slot:e.slot, marks };
+    });
+  }
+  st.notes.push({id:rid(),userId:"s1",text:"Welcome to the GU TECH student portal. Your timetable and attendance are on the tabs above.",time:Date.now(),read:false});
+  return st;
+}
+
+function load(){
+  try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); } } catch(e) {}
+  if (!S) { S = seed(); save(); }
+  if (!Array.isArray(S.audit)) S.audit = [];
+  if (!Array.isArray(S.notes)) S.notes = [];
+  if (!Array.isArray(S.requests)) S.requests = [];
+  try { const id = localStorage.getItem(SKEY); if (id) session = S.users.find(u => u.id === id) || null; } catch(e) {}
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+/* ============ domain ============ */
+const now = () => new Date(Date.now() + (S.settings.offsetMs || 0));
+const course = id => S.courses.find(c => c.id === id);
+const user = id => S.users.find(u => u.id === id);
+const enrolledIds = cid => S.enroll.filter(e => e.courseId === cid).map(e => e.studentId);
+function slotTime(slot){
+  const s = S.settings, start = toMin(s.start) + (slot - 1) * (s.classMin + s.breakMin);
+  return { start, end: start + s.classMin };
+}
+function myCourses(u){
+  if (u.role === "teacher") return S.courses.filter(c => c.teacherId === u.id);
+  if (u.role === "student") return S.courses.filter(c => S.enroll.some(e => e.studentId === u.id && e.courseId === c.id));
+  return S.courses;
+}
+function myTT(u){
+  const ids = new Set(myCourses(u).map(c => c.id));
+  return S.timetable.filter(e => ids.has(e.courseId) && e.slot <= S.settings.slots);
+}
+/* attendance maths: Present = 1 point, Late = lateWeight, Absent = 0. Always computed from records. */
+function stats(sid, cid, over){
+  let P = 0, L = 0, A = 0, seen = false;
+  for (const [k, s] of Object.entries(S.sessions)) {
+    if (s.courseId !== cid) continue;
+    let v = s.marks[sid];
+    if (over && over.key === k) { v = over.status; seen = true; }
+    if (v === "P") P++; else if (v === "L") L++; else if (v === "A") A++;
+  }
+  if (over && !seen) { if (over.status === "P") P++; else if (over.status === "L") L++; else if (over.status === "A") A++; }
+  const held = P + L + A, pts = P + L * S.settings.lateWeight;
+  return { P, L, A, held, pts, pct: held ? pts / held * 100 : null };
+}
+function overall(sid){
+  const u = user(sid); let pts = 0, held = 0;
+  myCourses(u).forEach(c => { const s = stats(sid, c.id); pts += s.pts; held += s.held; });
+  return held ? pts / held * 100 : null;
+}
+function pctClass(p){ if (p == null) return "idle"; const t = S.settings.minPct; return p >= t ? "ok" : p >= t - 5 ? "warn" : "bad"; }
+function advice(s){
+  const t = S.settings.minPct / 100;
+  if (!s.held) return "No classes recorded yet.";
+  const p = s.pts / s.held;
+  if (p >= t) {
+    const n = Math.floor(s.pts / t - s.held + 1e-9);
+    return n > 0 ? "You can miss " + n + (n === 1 ? " more class" : " more classes") + " and stay at " + S.settings.minPct + "% or above."
+                 : "You are right at the minimum. Do not miss the next class.";
+  }
+  const k = Math.ceil((t * s.held - s.pts) / (1 - t) - 1e-9);
+  return "Attend the next " + k + (k === 1 ? " class" : " classes") + " in a row to get back to " + S.settings.minPct + "%.";
+}
+function notify(userId, text){
+  S.notes.unshift({ id: rid(), userId, text, time: now().getTime(), read: false });
+  S.notes = S.notes.slice(0, 300);
+}
+function unread(){ return session ? S.notes.filter(n => n.userId === session.id && !n.read).length : 0; }
+
+/* ============ reminders ============ */
+function tick(){
+  if (!S) return;
+  const n = now(), dow = n.getDay(), today = ymd(n), nm = n.getHours() * 60 + n.getMinutes();
+  let changed = false;
+  if (dow >= 1 && dow <= 5) {
+    S.timetable.forEach(e => {
+      if (e.day !== dow || e.slot > S.settings.slots) return;
+      const st = slotTime(e.slot).start, diff = st - nm, key = today + "|" + e.id;
+      if (diff > 0 && diff <= S.settings.remindMin && !S.reminded[key]) {
+        S.reminded[key] = 1; changed = true;
+        const c = course(e.courseId);
+        const text = c.code + " " + c.name + " starts at " + fmt12(st) + " in " + e.room + " (in " + diff + " min).";
+        const recips = [c.teacherId, ...enrolledIds(c.id)];
+        recips.forEach(id => notify(id, text));
+        if (session && recips.includes(session.id)) {
+          toast(text);
+          try { if ("Notification" in window && Notification.permission === "granted") new Notification("GU TECH class reminder", { body: text }); } catch(e) {}
+        }
+      }
+    });
+  }
+  if (changed) { save(); updateBell(); if (ui.view === "notes") render(); }
+}
+function toast(msg){
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  $("#toasts").appendChild(t); setTimeout(() => t.remove(), 6500);
+}
+function updateBell(){ const b = $("#bell"); if (b) b.innerHTML = bellInner(); }
+function bellInner(){ const c = unread(); return "Alerts" + (c ? '<span class="badge">' + c + "</span>" : ""); }
+
+/* ============ components ============ */
+function timelineHTML(entries, dow){
+  const s = S.settings, total = s.slots * s.classMin + (s.slots - 1) * s.breakMin, base = toMin(s.start);
+  const pos = m => ((m - base) / total * 100);
+  let h = '<div class="tl-wrap"><div class="tl">';
+  for (let i = 1; i <= s.slots; i++) {
+    const t = slotTime(i), e = entries.find(x => x.day === dow && x.slot === i);
+    h += '<div class="blk ' + (e ? "mine" : "other") + '" style="left:' + pos(t.start) + "%;width:" + (s.classMin / total * 100) + '%">' + (e ? esc(course(e.courseId).code) : "Free") + "</div>";
+    if (i < s.slots) h += '<div class="blk brk" title="Break" style="left:' + pos(t.end) + "%;width:" + (s.breakMin / total * 100) + '%"></div>';
+  }
+  const n = now(), nm = n.getHours() * 60 + n.getMinutes();
+  if (nm >= base && nm <= base + total) h += '<div class="now" title="Now" style="left:' + pos(nm) + '%"></div>';
+  h += '</div><div class="tl-lab">';
+  for (let i = 1; i <= s.slots; i++) h += '<span style="left:' + pos(slotTime(i).start) + '%">' + fmt12(slotTime(i).start) + "</span>";
+  return h + "</div></div>";
+}
+
+function gridHTML(entries, opts){
+  const s = S.settings, dow = now().getDay();
+  let h = '<div class="scroll"><table class="tt"><thead><tr><th class="time">Time</th>';
+  DAYS.forEach((d, i) => h += '<th class="' + (dow === i + 1 ? "today" : "") + '">' + d + "</th>");
+  h += "</tr></thead><tbody>";
+  for (let i = 1; i <= s.slots; i++) {
+    const t = slotTime(i);
+    h += '<tr><th class="time">' + fmt12(t.start) + " to<br>" + fmt12(t.end) + "</th>";
+    for (let d = 1; d <= 5; d++) {
+      h += '<td class="cell ' + (dow === d ? "today" : "") + '">';
+      entries.filter(e => e.day === d && e.slot === i).forEach(e => {
+        const c = course(e.courseId), th = user(c.teacherId);
+        h += '<div class="c"><b>' + esc(c.code) + (opts.del ? ' <button class="x" data-act="delTT" data-id="' + e.id + '" aria-label="Remove ' + esc(c.code) + '">x</button>' : "") + "</b><span>" + esc(c.name) + "</span><span>" + esc(e.room) + "</span>" +
+             (opts.teacher ? "<span>" + esc(th ? th.name : "") + "</span>" : "") +
+             (opts.count ? "<span>" + enrolledIds(c.id).length + " students</span>" : "") + "</div>";
+      });
+      h += "</td>";
+    }
+    h += "</tr>";
+    if (i < s.slots) h += '<tr class="brk"><td colspan="6">Break ' + fmt12(t.end) + " to " + fmt12(t.end + s.breakMin) + " (" + s.breakMin + " min)</td></tr>";
+  }
+  return h + "</tbody></table></div>";
+}
+
+/* ============ views ============ */
+function loginHTML(){
+  const demo = [["Student","ali","student123"],["Teacher","ayesha","teacher123"],["Admin","admin","admin123"]];
+  return '<div class="login"><section class="stack"><div class="brand"><div class="mark">GU</div><div class="brand-name">GU TECH</div></div>' +
+    "<h1>Attendance, timetables and class reminders.</h1>" +
+    '<p class="muted">Classes run 85 minutes with a 15 minute break, starting at 8:30 AM.</p>' +
+    timelineHTML([], 0) + '</section><section class="card stack"><h2>Sign in</h2>' +
+    '<form id="loginForm" class="stack"><div><label for="lu">Username</label><input id="lu" autocomplete="username" required></div>' +
+    '<div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required></div>' +
+    (ui.loginErr ? '<div class="msg bad">' + esc(ui.loginErr) + "</div>" : "") +
+    '<button class="btn" type="submit">Sign in</button></form>' +
+    '<div><p class="muted" style="font-size:13px">Demo accounts, tap to fill:</p><div class="demo">' +
+    demo.map(d => '<button class="btn ghost small" type="button" data-act="fill" data-u="' + d[1] + '" data-p="' + d[2] + '">' + d[0] + "</button>").join("") +
+    "</div></div></section></div>";
+}
+
+const NAV = {
+  student: [["today","Today"],["timetable","Timetable"],["attendance","My attendance"],["requests","Requests"],["chat","Ask attendance"]],
+  teacher: [["today","Today"],["timetable","My timetable"],["sheet","Attendance sheet"],["requests","Requests"],["analytics","Reports"]],
+  admin:   [["today","Overview"],["timetable","Timetable"],["analytics","Reports"],["people","People"],["courses","Courses"],["rules","Rules"]]
+};
+
+function appHTML(){
+  const u = session, tabs = NAV[u.role].concat([["notes","bell"]]);
+  if (!tabs.some(t => t[0] === ui.view)) ui.view = "today";
+  const n = now();
+  const clockVal = ymd(n) + "T" + pad(n.getHours()) + ":" + pad(n.getMinutes());
+  const body = ({ today: u.role === "admin" ? viewOverview : viewToday, timetable: viewTimetable, attendance: viewMyAttendance,
+                  sheet: viewSheet, notes: viewNotes, people: viewPeople, courses: viewCourses, rules: viewRules,
+                  analytics:viewAnalytics, chat:viewChat, requests:viewRequests })[ui.view](u);
+  return '<header class="top"><div class="wrap"><div class="top-row"><div class="brand"><div class="mark">GU</div><div><div class="brand-name">GU TECH</div><small>' +
+    esc(u.name) + " (" + u.role + ')</small></div></div><div class="right"><button class="bell" id="bell" data-act="go" data-v="notes">' + bellInner() +
+    '</button><button class="btn ghost small" data-act="logout">Sign out</button></div></div>' +
+    '<nav class="tabs" aria-label="Sections">' + NAV[u.role].map(t => '<button class="tab" data-act="go" data-v="' + t[0] + '"' + (ui.view === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + "</button>").join("") + "</nav></div></header>" +
+    '<main class="wrap">' + body + "</main>" +
+    '<footer class="foot wrap"><div class="row"><span>Clock: <b>' + esc(n.toLocaleString([], {weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})) + "</b>" + (S.settings.offsetMs ? " (demo time)" : "") + "</span>" +
+    '<label style="margin:0;font-weight:400">Test reminders at <input type="datetime-local" id="clockInput" value="' + clockVal + '"></label>' +
+    '<button class="btn ghost small" data-act="setClock">Set</button><button class="btn ghost small" data-act="realClock">Use real time</button></div></footer>';
+}
+
+function greeting(){ const h = now().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+
+function viewToday(u){
+  const n = now(), dow = n.getDay(), today = ymd(n), nm = n.getHours() * 60 + n.getMinutes();
+  const tt = myTT(u).filter(e => e.day === dow).sort((a, b) => a.slot - b.slot);
+  let h = '<div class="stack"><div><h2>' + greeting() + ", " + esc(u.name.split(" ")[0]) + '</h2><p class="muted">' +
+    n.toLocaleDateString([], { weekday:"long", day:"numeric", month:"long" }) + "</p></div>" +
+    '<div class="card">' + timelineHTML(tt, dow) + "</div>";
+  if (u.role === "student") {
+    const o = overall(u.id); let p=0,l=0,a=0; myCourses(u).forEach(c=>{const x=stats(u.id,c.id);p+=x.P;l+=x.L;a+=x.A;});
+    h += '<div class="card row between"><div><div class="muted">Overall attendance</div><div class="big">' + fmtPct(o) + '</div></div><div><span class="pill ' + pctClass(o) + '">' +
+      (o == null ? "No records" : o >= S.settings.minPct ? "Meets the " + S.settings.minPct + "% minimum" : "Below the " + S.settings.minPct + "% minimum") + '</span><p class="muted" style="margin-top:8px">Present '+p+' · Late '+l+' · Absent '+a+'</p></div><button class="btn" data-act="go" data-v="attendance">See details</button></div>';
+  }
+  h += '<div class="card"><h3>Classes today</h3>';
+  if (!tt.length) h += '<p class="muted" style="margin-top:8px">' + (dow === 0 || dow === 6 ? "No classes on weekends." : "You have no classes today.") + "</p>";
+  else {
+    h += '<div class="scroll"><table><thead><tr><th>Time</th><th>Course</th><th>Room</th><th>' + (u.role === "student" ? "Your status" : "Attendance") + "</th></tr></thead><tbody>";
+    tt.forEach(e => {
+      const c = course(e.courseId), t = slotTime(e.slot), live = nm >= t.start && nm < t.end, done = nm >= t.end;
+      const ses = S.sessions[today + "|" + e.id];
+      let cell;
+      if (u.role === "student") {
+        const m = ses && ses.marks[u.id];
+        cell = m ? '<span class="pill ' + (m === "P" ? "ok" : m === "L" ? "warn" : "bad") + '">' + ({P:"Present",L:"Late",A:"Absent"})[m] + "</span>"
+                 : '<span class="pill idle">' + (live ? "In session" : done ? "Not marked yet" : "Upcoming") + "</span>";
+      } else {
+        cell = '<button class="btn small' + (ses ? " ghost" : "") + '" data-act="openSheet" data-id="' + e.id + '" data-date="' + today + '">' + (ses ? "Edit attendance" : "Take attendance") + "</button>" + (live ? ' <span class="pill warn">In session</span>' : "");
+      }
+      h += "<tr><td>" + fmt12(t.start) + " to " + fmt12(t.end) + "</td><td><b>" + esc(c.code) + "</b> " + esc(c.name) +
+        (u.role === "student" ? '<br><span class="muted">' + esc(user(c.teacherId).name) + "</span>" : "") + "</td><td>" + esc(e.room) + "</td><td>" + cell + "</td></tr>";
+    });
+    h += "</tbody></table></div>";
+  }
+  return h + "</div></div>";
+}
+
+function viewOverview(){
+  const n = now(), dow = n.getDay();
+  const students = S.users.filter(u => u.role === "student");
+  const low = [];
+  students.forEach(s => myCourses(s).forEach(c => { const st = stats(s.id, c.id); if (st.pct != null && st.pct < S.settings.minPct) low.push({ s, c, st }); }));
+  low.sort((a, b) => a.st.pct - b.st.pct);
+  let h = '<div class="stack"><div><h2>Overview</h2><p class="muted">Everything scheduled today across the university.</p></div>' +
+    '<div class="grid">' + [["Students", students.length],["Teachers", S.users.filter(u => u.role === "teacher").length],["Courses", S.courses.length],["Classes per week", S.timetable.filter(e => e.slot <= S.settings.slots).length]]
+      .map(x => '<div class="card"><div class="muted">' + x[0] + '</div><div class="big">' + x[1] + "</div></div>").join("") + "</div>" +
+    '<div class="card"><h3>Today</h3>' + timelineHTML(S.timetable.filter(e => e.slot <= S.settings.slots), dow) + "</div>" +
+    '<div class="card"><h3>Students below ' + S.settings.minPct + '%</h3>';
+  if (!low.length) h += '<p class="muted" style="margin-top:8px">Nobody is below the minimum right now.</p>';
+  else {
+    h += '<div class="scroll"><table><thead><tr><th>Student</th><th>Course</th><th>Attendance</th><th>Late</th><th>Absent</th></tr></thead><tbody>';
+    low.forEach(r => h += "<tr><td>" + esc(r.s.name) + '<br><span class="muted">' + esc(r.s.no || "") + "</span></td><td>" + esc(r.c.code) + '</td><td><span class="pill ' + pctClass(r.st.pct) + '">' + fmtPct(r.st.pct) + "</span></td><td>" + r.st.L + "</td><td>" + r.st.A + "</td></tr>");
+    h += "</tbody></table></div>";
+  }
+  return h + "</div></div>";
+}
+
+function viewTimetable(u){
+  const admin = u.role === "admin";
+  let entries = admin ? S.timetable.filter(e => e.slot <= S.settings.slots) : myTT(u);
+  if (admin && ui.ttFilter) entries = entries.filter(e => course(e.courseId).teacherId === ui.ttFilter);
+  let h = '<div class="stack"><div class="row between"><div><h2>' + (admin ? "Timetable" : u.role === "teacher" ? "Your teaching timetable" : "Your weekly timetable") + '</h2><p class="muted">Each slot is ' +
+    S.settings.classMin + " minutes, followed by a " + S.settings.breakMin + " minute break. Day starts at " + fmt12(toMin(S.settings.start)) + ".</p></div>";
+  if (admin) h += '<div><label for="ttf">Show teacher</label><select id="ttf" data-change="ttFilter"><option value="">All teachers</option>' +
+    S.users.filter(x => x.role === "teacher").map(t => '<option value="' + t.id + '"' + (ui.ttFilter === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>").join("") + "</select></div>";
+  h += '</div><div class="card">' + gridHTML(entries, { del: admin, teacher: admin || u.role === "student", count: u.role === "teacher" }) + "</div>";
+  if (admin) {
+    h += '<div class="card stack"><h3>Add a class to the timetable</h3>' + (ui.msg ? '<div class="msg ' + ui.msg.t + '">' + esc(ui.msg.m) + "</div>" : "") +
+      '<form id="ttForm" class="fields"><div><label>Course</label><select name="course" required>' + S.courses.map(c => '<option value="' + c.id + '">' + esc(c.code + " " + c.name) + "</option>").join("") + "</select></div>" +
+      '<div><label>Day</label><select name="day">' + DAYS.map((d, i) => '<option value="' + (i + 1) + '">' + d + "</option>").join("") + "</select></div>" +
+      '<div><label>Slot</label><select name="slot">' + Array.from({ length: S.settings.slots }, (_, i) => '<option value="' + (i + 1) + '">Slot ' + (i + 1) + " (" + fmt12(slotTime(i + 1).start) + ")</option>").join("") + "</select></div>" +
+      '<div><label>Room</label><input name="room" placeholder="R-101" required></div><button class="btn" type="submit">Add class</button></form></div>';
+  }
+  return h + "</div>";
+}
+
+function viewMyAttendance(u){
+  const o = overall(u.id), t = S.settings.minPct;
+  let h = '<div class="stack"><div><h2>My attendance</h2><p class="muted">Present counts 1, late counts ' + S.settings.lateWeight + ", absent counts 0. The minimum is " + t + "%.</p></div>" +
+    '<div class="card"><div class="muted">Overall attendance</div><div class="row between"><div class="big">' + fmtPct(o) + '</div><span class="pill ' + pctClass(o) + '">' +
+    (o == null ? "No records" : o >= t ? "On track" : "Below minimum") + '</span></div><div class="bar ' + pctClass(o) + '" style="margin-top:12px"><i style="width:' + Math.min(100, o || 0) + '%"></i><b style="left:' + t + '%" title="Minimum"></b></div></div><div class="grid">';
+  myCourses(u).forEach(c => {
+    const s = stats(u.id, c.id), cls = pctClass(s.pct);
+    const hist = Object.values(S.sessions).filter(x => x.courseId === c.id && x.marks[u.id]).sort((a, b) => b.date.localeCompare(a.date) || b.slot - a.slot).slice(0, 8);
+    h += '<div class="card stack"><div class="row between"><div><h3>' + esc(c.code) + '</h3><span class="muted">' + esc(c.name) + '</span></div><div class="big">' + fmtPct(s.pct) + "</div></div>" +
+      '<div class="bar ' + cls + '"><i style="width:' + Math.min(100, s.pct || 0) + '%"></i><b style="left:' + t + '%"></b></div>' +
+      '<p class="muted">Present ' + s.P + ", late " + s.L + ", absent " + s.A + " of " + s.held + " classes.</p><p>" + advice(s) + "</p>" +
+      "<details><summary>Recent classes</summary><div style='margin-top:8px'>" +
+      (hist.length ? hist.map(x => { const m = x.marks[u.id]; return '<div class="note"><span>' + fmtDate(x.date) + ", " + fmt12(slotTime(x.slot).start) + '</span><span class="pill ' + (m === "P" ? "ok" : m === "L" ? "warn" : "bad") + '">' + ({P:"Present",L:"Late",A:"Absent"})[m] + "</span></div>"; }).join("") : '<p class="muted">Nothing recorded yet.</p>') +
+      "</div></details></div>";
+  });
+  return h + "</div></div>";
+}
+
+function viewAnalytics(u){
+  const courses = u.role === "teacher" ? myCourses(u) : S.courses;
+  const selected = courses.find(c => c.id === ui.analyticsCourse) || courses[0];
+  const period = ui.analyticsPeriod || "month";
+  const cutoff = new Date(now()); cutoff.setDate(cutoff.getDate() - (period === "week" ? 7 : 30));
+  const records = Object.values(S.sessions).filter(x => selected && x.courseId === selected.id && x.date >= ymd(cutoff));
+  const students = selected ? enrolledIds(selected.id).map(user).filter(Boolean) : [];
+  const low = students.map(st => ({st,stats:stats(st.id,selected.id)})).filter(x => x.stats.pct != null && x.stats.pct < S.settings.minPct).sort((a,b)=>a.stats.pct-b.stats.pct);
+  let h = '<div class="stack"><div class="row between"><div><h2>Attendance reports</h2><p class="muted">Course attendance and students below the ' + S.settings.minPct + '% minimum.</p></div><button class="btn" data-act="exportReport">Export CSV</button></div>';
+  h += '<div class="card fields"><div><label for="reportCourse">Course</label><select id="reportCourse" data-change="reportCourse">' + courses.map(c=>'<option value="'+c.id+'"'+(selected&&selected.id===c.id?' selected':'')+'>'+esc(c.code+' '+c.name)+'</option>').join('') + '</select></div><div><label for="reportPeriod">Period</label><select id="reportPeriod" data-change="reportPeriod"><option value="week"'+(period==='week'?' selected':'')+'>Last 7 days</option><option value="month"'+(period==='month'?' selected':'')+'>Last 30 days</option><option value="all"'+(period==='all'?' selected':'')+'>All records</option></select></div></div>';
+  if(selected){
+    const held = period === 'all' ? Object.values(S.sessions).filter(x=>x.courseId===selected.id).length : records.length;
+    const count = Object.values(S.sessions).filter(x=>x.courseId===selected.id).reduce((n,x)=>n+Object.keys(x.marks).length,0);
+    const present = Object.values(S.sessions).filter(x=>x.courseId===selected.id && (period==='all'||x.date>=ymd(cutoff))).reduce((n,x)=>n+Object.values(x.marks).filter(v=>v==='P').length,0);
+    const pct=count?Math.round(present/count*1000)/10:null;
+    h += '<div class="grid"><div class="card"><div class="muted">Lectures conducted</div><div class="big">'+held+'</div></div><div class="card"><div class="muted">Present marks</div><div class="big">'+fmtPct(pct)+'</div></div><div class="card"><div class="muted">Below minimum</div><div class="big">'+low.length+'</div></div></div>';
+    h += '<div class="card"><h3>Student attendance</h3><div class="scroll"><table><thead><tr><th>Student</th><th>Attendance</th><th>Present</th><th>Late</th><th>Absent</th><th>Lectures</th></tr></thead><tbody>';
+    students.forEach(st=>{const q=stats(st.id,selected.id);h+='<tr><td>'+esc(st.name)+'</td><td><span class="pill '+pctClass(q.pct)+'">'+fmtPct(q.pct)+'</span></td><td>'+q.P+'</td><td>'+q.L+'</td><td>'+q.A+'</td><td>'+q.held+'</td></tr>';});
+    h += '</tbody></table></div></div><div class="card"><h3>Below '+S.settings.minPct+'% threshold</h3>'+(low.length?'<p>'+low.map(x=>esc(x.st.name)+' ('+fmtPct(x.stats.pct)+')').join(' · ')+'</p>':'<p class="muted">No students are below the threshold.</p>')+'</div>';
+    const audit=S.audit.filter(x=>x.courseId===selected.id).slice(0,15);
+    h += '<div class="card"><h3>Recent correction history</h3>'+(audit.length?'<div class="scroll"><table><thead><tr><th>When</th><th>Student</th><th>Change</th><th>Reason</th><th>By</th></tr></thead><tbody>'+audit.map(x=>'<tr><td>'+new Date(x.time).toLocaleString()+'</td><td>'+esc(user(x.studentId)?.name||'Removed student')+'</td><td>'+esc(x.before)+' → '+esc(x.after)+' · '+fmtDate(x.date)+'</td><td>'+esc(x.reason)+'</td><td>'+esc(user(x.actor)?.name||'Unknown')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No corrections recorded for this course.</p>')+'</div>';
+  } else h += '<div class="card muted">No courses are available for this account.</div>';
+  return h+'</div>';
+}
+
+function viewChat(u){
+  const history=ui.chatHistory||[];
+  return '<div class="stack"><div><h2>Attendance assistant</h2><p class="muted">Ask about your own recorded attendance. Answers are calculated from this browser’s attendance records.</p></div><div class="card stack"><form id="chatForm" class="fields"><div><label for="chatQuestion">Your question</label><input id="chatQuestion" name="question" placeholder="What is my attendance in programming?" required></div><button class="btn">Ask</button></form><div class="stack">'+(history.length?history.map(x=>'<div class="note"><span><b>'+esc(x.q)+'</b><br>'+esc(x.a)+'</span></div>').join(''):'<p class="muted">Try “Which subject has my lowest attendance?” or “How many classes can I miss in CS101?”</p>')+'</div></div></div>';
+}
+
+function viewRequests(u){
+  if(u.role==='student'){
+    const mine=S.requests.filter(r=>r.studentId===u.id);
+    return '<div class="stack"><div><h2>Absence and correction requests</h2><p class="muted">Requests go to the course teacher for review. A request does not change attendance until approved.</p></div><div class="card stack"><form id="requestForm" class="fields"><div><label>Request type</label><select name="type"><option value="correction">Attendance correction</option><option value="absence">Absence / leave</option></select></div><div><label>Course</label><select name="course">'+myCourses(u).map(c=>'<option value="'+c.id+'">'+esc(c.code+' '+c.name)+'</option>').join('')+'</select></div><div><label>Class date</label><input type="date" name="date" max="'+ymd(now())+'" required></div><div><label>For correction: requested status</label><select name="status"><option value="P">Present</option><option value="L">Late</option><option value="A">Absent</option></select></div><div style="grid-column:1/-1"><label>Reason / details</label><input name="reason" maxlength="300" required></div><button class="btn">Submit request</button></form></div><div class="card"><h3>Your requests</h3>'+(mine.length?mine.map(r=>'<div class="note"><span><b>'+esc(course(r.courseId)?.code||'Course')+' · '+esc(r.type==='absence'?'Absence request':'Attendance correction')+'</b><br>'+fmtDate(r.date)+' · '+esc(r.reason)+'<br><span class="pill '+(r.status==='approved'?'ok':r.status==='rejected'?'bad':'warn')+'">'+esc(r.status)+'</span>'+(r.status==='rejected'&&r.response?' · '+esc(r.response):'')+'</span><time>'+new Date(r.time).toLocaleDateString()+'</time></div>').join(''):'<p class="muted">No requests submitted.</p>')+'</div></div>';
+  }
+  const mine=S.requests.filter(r=>{const c=course(r.courseId);return c&&(u.role==='admin'||c.teacherId===u.id);});
+  return '<div class="stack"><div><h2>Request review</h2><p class="muted">Review student requests for courses you teach.</p></div><div class="card">'+(mine.length?mine.map(r=>'<div class="note"><span><b>'+esc(user(r.studentId)?.name||'Student')+' · '+esc(course(r.courseId)?.code||'Course')+'</b><br>'+fmtDate(r.date)+' · '+esc(r.type==='absence'?'Absence / leave':'Attendance correction')+'<br>'+esc(r.reason)+(r.type==='correction'?'<br>Requested mark: '+({P:'Present',L:'Late',A:'Absent'})[r.proposedStatus]:'')+'<br>Status: <span class="pill '+(r.status==='pending'?'warn':r.status==='approved'?'ok':'bad')+'">'+esc(r.status)+'</span></span>'+(r.status==='pending'?'<span class="row"><button class="btn small" data-act="reviewRequest" data-id="'+r.id+'" data-result="approved">Approve</button><button class="btn danger small" data-act="reviewRequest" data-id="'+r.id+'" data-result="rejected">Reject</button></span>':'')+'</div>').join(''):'<p class="muted">No requests awaiting review.</p>')+'</div></div>';
+}
+
+function answerAttendance(u, question){
+  const cs=myCourses(u), q=question.toLowerCase();
+  const named=cs.find(c=>q.includes(c.code.toLowerCase())||q.includes(c.name.toLowerCase()));
+  if(named){const st=stats(u.id,named.id);return named.code+': '+fmtPct(st.pct)+' ('+st.P+' present, '+st.L+' late, '+st.A+' absent across '+st.held+' recorded classes). '+advice(st);}
+  if(q.includes('lowest')){const arr=cs.map(c=>({c,s:stats(u.id,c.id)})).filter(x=>x.s.pct!=null).sort((a,b)=>a.s.pct-b.s.pct);return arr.length?arr[0].c.code+' has your lowest recorded attendance at '+fmtPct(arr[0].s.pct)+'.':'There are no attendance records yet.';}
+  if(q.includes('month')){const since=new Date(now());since.setDate(since.getDate()-30);let p=0,l=0,a=0;Object.values(S.sessions).filter(x=>x.date>=ymd(since)).forEach(x=>{const v=x.marks[u.id];if(v==='P')p++;else if(v==='L')l++;else if(v==='A')a++;});return 'In the last 30 days: '+p+' present, '+l+' late, '+a+' absent across '+(p+l+a)+' marked classes.';}
+  if(q.includes('overall')||q.includes('summar')){let p=0,l=0,a=0;cs.forEach(c=>{const x=stats(u.id,c.id);p+=x.P;l+=x.L;a+=x.A;});return 'Overall attendance is '+fmtPct(overall(u.id))+': '+p+' present, '+l+' late, '+a+' absent.';}
+  return 'I can answer using your saved records. Ask for overall attendance, a subject by name or code, your lowest subject, or a 30 day summary.';
+}
+
+function viewSheet(u){
+  const today = ymd(now());
+  if (!ui.sheet) ui.sheet = { date: today, ttId: null, draft: {} };
+  const sh = ui.sheet, dow = parseYmd(sh.date).getDay();
+  const opts = myTT(u).filter(e => e.day === dow).sort((a, b) => a.slot - b.slot);
+  if (!sh.ttId && opts.length === 1) pickClass(opts[0].id);
+  let h = '<div class="stack"><div><h2>Attendance sheet</h2><p class="muted">Choose a date and class, mark each student, then save. Percentages update as you mark.</p></div>' +
+    '<div class="card stack"><div style="max-width:220px"><label for="sd">Date</label><input type="date" id="sd" value="' + sh.date + '" max="' + today + '" data-change="sheetDate"></div>';
+  if (!opts.length) h += '<p class="muted">You have no classes on ' + fmtDate(sh.date) + ".</p>";
+  else h += '<div class="chips">' + opts.map(e => { const c = course(e.courseId), t = slotTime(e.slot);
+    return '<button class="chip" data-act="pick" data-id="' + e.id + '" aria-pressed="' + (sh.ttId === e.id) + '">' + esc(c.code + " " + c.name) + "<span>" + fmt12(t.start) + " to " + fmt12(t.end) + ", " + esc(e.room) + "</span></button>"; }).join("") + "</div>";
+  h += "</div>";
+  const e = opts.find(x => x.id === sh.ttId);
+  if (e) {
+    const c = course(e.courseId), key = sh.date + "|" + e.id, ids = enrolledIds(c.id).map(user).filter(Boolean);
+    const counts = { P: 0, L: 0, A: 0 }; ids.forEach(s => { if (sh.draft[s.id]) counts[sh.draft[s.id]]++; });
+    const un = ids.length - counts.P - counts.L - counts.A;
+    h += '<div class="card stack"><div class="row between"><div><h3>' + esc(c.code + " " + c.name) + '</h3><span class="muted">' + fmtDate(sh.date) + ", " + esc(e.room) + '</span></div>' +
+      '<div class="row"><button class="btn ghost small" data-act="allPresent">Mark all present</button><button class="btn" data-act="saveSheet">Save attendance</button></div></div>' +
+      '<p>Present <b>' + counts.P + "</b>, late <b>" + counts.L + "</b>, absent <b>" + counts.A + "</b>" + (un ? ", not marked <b>" + un + "</b>" : "") + "</p>" +
+      '<div class="scroll"><table><thead><tr><th>Student</th><th>Total attendance</th><th>Mark</th></tr></thead><tbody>';
+    ids.forEach(s => {
+      const d = sh.draft[s.id], st = stats(s.id, c.id, { key, status: d || (S.sessions[key] && S.sessions[key].marks[s.id]) || null });
+      const b = (v, cls, label) => '<button class="' + cls + '" data-act="mark" data-sid="' + s.id + '" data-st="' + v + '" aria-pressed="' + (d === v) + '">' + label + "</button>";
+      h += "<tr><td><b>" + esc(s.name) + '</b><br><span class="muted">' + esc(s.no || "") + '</span></td><td><span class="pill ' + pctClass(st.pct) + '">' + fmtPct(st.pct) + '</span> <span class="muted" style="font-size:12px">' + st.held + ' classes</span></td><td><div class="seg">' + b("P", "p", "Present") + b("L", "l", "Late") + b("A", "a", "Absent") + "</div></td></tr>";
+    });
+    h += "</tbody></table></div></div>";
+  }
+  return h + "</div>";
+}
+function pickClass(id){
+  const sh = ui.sheet, key = sh.date + "|" + id, saved = S.sessions[key];
+  sh.ttId = id; sh.draft = saved ? { ...saved.marks } : {};
+}
+
+function viewNotes(u){
+  const list = S.notes.filter(n => n.userId === u.id);
+  const canAsk = "Notification" in window && Notification.permission === "default";
+  return '<div class="stack"><div class="row between"><div><h2>Alerts</h2><p class="muted">Class reminders start ' + S.settings.remindMin + " minutes before each class. Attendance changes show up here too.</p></div><div class=\"row\">" +
+    (canAsk ? '<button class="btn ghost small" data-act="askNotify">Turn on browser notifications</button>' : "") +
+    '<button class="btn ghost small" data-act="readAll">Mark all read</button></div></div><div class="card">' +
+    (list.length ? list.map(n => '<div class="note ' + (n.read ? "" : "unread") + '"><span>' + esc(n.text) + "</span><time>" + new Date(n.time).toLocaleString([], { day:"numeric", month:"short", hour:"numeric", minute:"2-digit" }) + "</time></div>").join("") : '<p class="muted">No alerts yet.</p>') +
+    "</div></div>";
+}
+
+function viewPeople(){
+  let h = '<div class="stack"><div><h2>People</h2><p class="muted">Add students and teachers, then enroll students in courses.</p></div><div class="card stack"><h3>Add a person</h3>' +
+    (ui.msg ? '<div class="msg ' + ui.msg.t + '">' + esc(ui.msg.m) + "</div>" : "") +
+    '<form id="userForm" class="fields"><div><label>Full name</label><input name="name" required></div><div><label>Role</label><select name="role"><option value="student">Student</option><option value="teacher">Teacher</option></select></div>' +
+    '<div><label>Username</label><input name="username" required autocomplete="off"></div><div><label>Password</label><input name="password" required autocomplete="off"></div><button class="btn" type="submit">Add person</button></form></div>' +
+    '<div class="card"><div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Username</th><th>ID</th><th></th></tr></thead><tbody>';
+  S.users.filter(u => u.role !== "admin").forEach(u => h += "<tr><td>" + esc(u.name) + "</td><td>" + u.role + "</td><td>" + esc(u.username) + "</td><td>" + esc(u.no || "") + '</td><td><button class="btn danger small" data-act="delUser" data-id="' + u.id + '">Remove</button></td></tr>');
+  return h + "</tbody></table></div></div></div>";
+}
+
+function viewCourses(){
+  const students = S.users.filter(u => u.role === "student"), teachers = S.users.filter(u => u.role === "teacher");
+  let h = '<div class="stack"><div><h2>Courses</h2><p class="muted">Create courses, assign a teacher and choose who is enrolled.</p></div><div class="card stack"><h3>Add a course</h3>' +
+    (ui.msg ? '<div class="msg ' + ui.msg.t + '">' + esc(ui.msg.m) + "</div>" : "") +
+    '<form id="courseForm" class="fields"><div><label>Code</label><input name="code" placeholder="CS301" required></div><div><label>Name</label><input name="name" required></div>' +
+    '<div><label>Teacher</label><select name="teacher" required>' + teachers.map(t => '<option value="' + t.id + '">' + esc(t.name) + "</option>").join("") + '</select></div><button class="btn" type="submit">Add course</button></form></div><div class="grid">';
+  S.courses.forEach(c => {
+    h += '<div class="card stack"><div class="row between"><div><h3>' + esc(c.code) + '</h3><span class="muted">' + esc(c.name) + "</span></div>" +
+      '<button class="btn danger small" data-act="delCourse" data-id="' + c.id + '">Remove</button></div><div><label>Teacher</label><select data-change="courseTeacher" data-cid="' + c.id + '">' +
+      teachers.map(t => '<option value="' + t.id + '"' + (c.teacherId === t.id ? " selected" : "") + ">" + esc(t.name) + "</option>").join("") + "</select></div>" +
+      "<details><summary>Enrolled students (" + enrolledIds(c.id).length + ")</summary><div style='margin-top:8px'>" +
+      students.map(s => '<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-change="enroll" data-cid="' + c.id + '" data-sid="' + s.id + '"' + (enrolledIds(c.id).includes(s.id) ? " checked" : "") + "> " + esc(s.name) + "</label>").join("") + "</div></details></div>";
+  });
+  return h + "</div></div>";
+}
+
+function viewRules(){
+  const s = S.settings;
+  const lw = [[0.5,"Late counts as half a class (0.5)"],[0.67,"3 lates equal 1 absence (0.67)"],[0.75,"Late counts as three quarters (0.75)"],[0,"Late counts as absent (0)"]];
+  return '<div class="stack"><div><h2>Rules</h2><p class="muted">Change the schedule and attendance rules in one place. Timetables and percentages recalculate automatically.</p></div>' +
+    (ui.msg ? '<div class="msg ' + ui.msg.t + '">' + esc(ui.msg.m) + "</div>" : "") +
+    '<form id="rulesForm" class="card stack"><div class="fields"><div><label>Day starts</label><input type="time" name="start" value="' + s.start + '" required></div>' +
+    '<div><label>Class length (min)</label><input type="number" name="classMin" min="10" max="240" value="' + s.classMin + '" required></div>' +
+    '<div><label>Break length (min)</label><input type="number" name="breakMin" min="0" max="120" value="' + s.breakMin + '" required></div>' +
+    '<div><label>Slots per day</label><input type="number" name="slots" min="1" max="8" value="' + s.slots + '" required></div>' +
+    '<div><label>Late button counts as</label><select name="lateWeight">' + lw.map(o => '<option value="' + o[0] + '"' + (Number(s.lateWeight) === o[0] ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>" +
+    '<div><label>Minimum attendance (%)</label><input type="number" name="minPct" min="1" max="99" value="' + s.minPct + '" required></div>' +
+    '<div><label>Remind before class (min)</label><input type="number" name="remindMin" min="1" max="60" value="' + s.remindMin + '" required></div></div>' +
+    '<div><button class="btn" type="submit">Save rules</button></div></form>' +
+    '<div class="card stack"><h3>Demo data</h3><p class="muted">Put back the sample teachers, students, courses and attendance history.</p><div>' +
+    (ui.confirmReset ? '<button class="btn danger" data-act="doReset">Yes, reset everything</button> <button class="btn ghost" data-act="cancelReset">Cancel</button>' : '<button class="btn danger" data-act="askReset">Reset demo data</button>') + "</div></div></div>";
+}
+
+/* ============ render + events ============ */
+function render(){
+  const y = window.scrollY;
+  $("#app").innerHTML = session ? appHTML() : loginHTML();
+  window.scrollTo(0, y);
+}
+function go(v){ ui.view = v; ui.msg = null; ui.confirmReset = false; render(); window.scrollTo(0, 0); }
+function flash(t, m){ ui.msg = { t, m }; render(); }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case "go": go(d.v); break;
+    case "fill": $("#lu").value = d.u; $("#lp").value = d.p; break;
+    case "logout": session = null; try { localStorage.removeItem(SKEY); } catch(x) {} ui = { view: "today", sheet: null, ttFilter: "", msg: null, loginErr: "", confirmReset: false }; render(); break;
+    case "setClock": { const v = $("#clockInput").value; if (v) { S.settings.offsetMs = new Date(v).getTime() - Date.now(); save(); tick(); render(); } break; }
+    case "realClock": S.settings.offsetMs = 0; save(); render(); break;
+    case "openSheet": ui.sheet = { date: d.date, ttId: null, draft: {} }; pickClass(d.id); go("sheet"); break;
+    case "pick": pickClass(d.id); render(); break;
+    case "mark": ui.sheet.draft[d.sid] = d.st; render(); break;
+    case "allPresent": { const e2 = S.timetable.find(x => x.id === ui.sheet.ttId); enrolledIds(e2.courseId).forEach(id => ui.sheet.draft[id] = "P"); render(); break; }
+    case "saveSheet": saveSheet(); break;
+    case "exportReport": exportReport(); break;
+    case "reviewRequest": reviewRequest(d.id,d.result); break;
+    case "readAll": S.notes.forEach(n => { if (n.userId === session.id) n.read = true; }); save(); render(); break;
+    case "askNotify": try { Notification.requestPermission().then(render); } catch(x) { toast("This browser blocked notification prompts. In-page alerts still work."); } break;
+    case "delTT": S.timetable = S.timetable.filter(x => x.id !== d.id); save(); render(); break;
+    case "delUser": S.users = S.users.filter(x => x.id !== d.id); S.enroll = S.enroll.filter(x => x.studentId !== d.id);
+      S.courses.forEach(c => { if (c.teacherId === d.id) c.teacherId = (S.users.find(u => u.role === "teacher") || {}).id || ""; }); save(); render(); break;
+    case "delCourse": S.courses = S.courses.filter(x => x.id !== d.id); S.timetable = S.timetable.filter(x => x.courseId !== d.id); S.enroll = S.enroll.filter(x => x.courseId !== d.id);
+      Object.keys(S.sessions).forEach(k => { if (S.sessions[k].courseId === d.id) delete S.sessions[k]; }); save(); render(); break;
+    case "askReset": ui.confirmReset = true; render(); break;
+    case "cancelReset": ui.confirmReset = false; render(); break;
+    case "doReset": S = seed(); S.settings.offsetMs = 0; session = S.users.find(u => u.role === "admin"); save(); ui.confirmReset = false; ui.msg = { t: "ok", m: "Demo data restored." }; render(); break;
+  }
+});
+
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-change]"); if (!el) return;
+  const d = el.dataset;
+  if (d.change === "ttFilter") { ui.ttFilter = el.value; render(); }
+  else if (d.change === "reportCourse") { ui.analyticsCourse = el.value; render(); }
+  else if (d.change === "reportPeriod") { ui.analyticsPeriod = el.value; render(); }
+  else if (d.change === "sheetDate") { ui.sheet = { date: el.value || ymd(now()), ttId: null, draft: {} }; render(); }
+  else if (d.change === "courseTeacher") { course(d.cid).teacherId = el.value; save(); }
+  else if (d.change === "enroll") {
+    S.enroll = S.enroll.filter(x => !(x.studentId === d.sid && x.courseId === d.cid));
+    if (el.checked) S.enroll.push({ studentId: d.sid, courseId: d.cid });
+    save(); render();
+    const box = document.querySelector('input[data-cid="' + d.cid + '"][data-sid="' + d.sid + '"]');
+    if (box) { box.closest("details").open = true; box.focus(); }
+  }
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, fd = new FormData(f), g = k => String(fd.get(k) || "").trim();
+  if (f.id === "loginForm") {
+    const name = $("#lu").value.trim().toLowerCase(), pw = $("#lp").value;
+    const found = S.users.find(x => x.username.toLowerCase() === name && x.password === pw);
+    if (!found) { ui.loginErr = "Username or password is incorrect."; render(); return; }
+    session = found; ui.loginErr = ""; ui.view = "today"; try { localStorage.setItem(SKEY, found.id); } catch(x) {} render(); tick();
+  } else if (f.id === "ttForm") {
+    const c = course(g("course")), day = Number(g("day")), slot = Number(g("slot")), room = g("room");
+    const same = S.timetable.filter(x => x.day === day && x.slot === slot);
+    if (same.some(x => course(x.courseId).teacherId === c.teacherId)) return flash("bad", user(c.teacherId).name + " already teaches another class at that time.");
+    if (same.some(x => x.room.toLowerCase() === room.toLowerCase())) return flash("bad", "Room " + room + " is already booked at that time.");
+    const ids = enrolledIds(c.id);
+    if (same.some(x => enrolledIds(x.courseId).some(i => ids.includes(i)))) return flash("bad", "Some enrolled students already have a class at that time.");
+    S.timetable.push({ id: "e" + rid(), courseId: c.id, day, slot, room }); save(); flash("ok", c.code + " added on " + DAYS[day - 1] + ", slot " + slot + ".");
+  } else if (f.id === "userForm") {
+    const username = g("username");
+    if (S.users.some(x => x.username.toLowerCase() === username.toLowerCase())) return flash("bad", "That username is taken. Choose another.");
+    const role = g("role"), u = { id: "u" + rid(), name: g("name"), role, username, password: g("password") };
+    if (role === "student") u.no = "GU-26-" + pad(S.users.filter(x => x.role === "student").length + 1).padStart(3, "0");
+    S.users.push(u); save(); flash("ok", u.name + " was added.");
+  } else if (f.id === "courseForm") {
+    S.courses.push({ id: "c" + rid(), code: g("code").toUpperCase(), name: g("name"), teacherId: g("teacher") }); save(); flash("ok", "Course added.");
+  } else if (f.id === "rulesForm") {
+    const s = S.settings, v = k => Number(g(k));
+    if (v("classMin") < 10 || v("slots") < 1 || v("minPct") >= 100) return flash("bad", "Check the numbers: class length, slots and minimum need valid values.");
+    Object.assign(s, { start: g("start"), classMin: v("classMin"), breakMin: v("breakMin"), slots: v("slots"), lateWeight: v("lateWeight"), minPct: v("minPct"), remindMin: v("remindMin") });
+    save(); flash("ok", "Rules saved.");
+  } else if (f.id === "chatForm") {
+    const q=g("question"), a=answerAttendance(session,q); ui.chatHistory=ui.chatHistory||[]; ui.chatHistory.unshift({q,a}); ui.chatHistory=ui.chatHistory.slice(0,12); render();
+  } else if (f.id === "requestForm") {
+    const cid=g('course'), date=g('date'), reason=g('reason');
+    if(!reason) return;
+    const r={id:'r'+rid(),studentId:session.id,courseId:cid,date,type:g('type'),proposedStatus:g('status'),reason,status:'pending',time:now().getTime()};
+    S.requests.unshift(r); const c=course(cid); if(c) notify(c.teacherId,'New '+(r.type==='absence'?'absence':'attendance correction')+' request from '+session.name+' for '+c.code+'.');
+    save(); toast('Request sent to the course teacher.'); render();
+  }
+});
+
+function reviewRequest(id,result){
+  const r=S.requests.find(x=>x.id===id); if(!r||r.status!=='pending')return;
+  const c=course(r.courseId);
+  if(session.role==='teacher'&&(!c||c.teacherId!==session.id))return;
+  let response='';
+  if(result==='rejected'){response=prompt('Optional note for the student:','')||'';}
+  r.status=result;r.response=response;r.reviewedBy=session.id;r.reviewedAt=now().getTime();
+  if(result==='approved'&&r.type==='correction'){
+    const day=parseYmd(r.date).getDay(), entry=S.timetable.find(e=>e.courseId===r.courseId&&e.day===day);
+    if(!entry){r.status='pending';toast('No matching timetable class exists on that date.');return;}
+    const key=r.date+'|'+entry.id, old=S.sessions[key]?.marks?.[r.studentId];
+    if(!S.sessions[key])S.sessions[key]={courseId:r.courseId,ttId:entry.id,date:r.date,slot:entry.slot,marks:{}};
+    S.sessions[key].marks[r.studentId]=r.proposedStatus;
+    S.audit.unshift({time:now().getTime(),actor:session.id,studentId:r.studentId,courseId:r.courseId,date:r.date,before:old||'Unmarked',after:r.proposedStatus,reason:'Approved student request: '+r.reason});
+    notify(r.studentId,'Your attendance correction request for '+c.code+' on '+fmtDate(r.date)+' was approved.');
+  }else notify(r.studentId,'Your '+(r.type==='absence'?'absence':'attendance correction')+' request was '+result+'.'+(response?' '+response:''));
+  save();render();
+}
+
+function exportReport(){
+  const u=session, c=S.courses.find(x=>x.id===ui.analyticsCourse)||(u.role==='teacher'?myCourses(u)[0]:S.courses[0]);
+  if(!c){toast('No course to export.');return;}
+  const rows=[['Student','Course','Attendance %','Present','Late','Absent','Lectures']];
+  enrolledIds(c.id).map(user).filter(Boolean).forEach(st=>{const x=stats(st.id,c.id);rows.push([st.name,c.code,x.pct==null?'':x.pct.toFixed(1),x.P,x.L,x.A,x.held]);});
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=c.code+'-attendance.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function saveSheet(){
+  const sh = ui.sheet, e = S.timetable.find(x => x.id === sh.ttId), c = course(e.courseId), key = sh.date + "|" + e.id;
+  const prev = (S.sessions[key] && S.sessions[key].marks) || {}, marks = {};
+  enrolledIds(c.id).forEach(sid => { if (sh.draft[sid]) marks[sid] = sh.draft[sid]; });
+  const changed=Object.keys(marks).filter(sid=>prev[sid] && prev[sid]!==marks[sid]);
+  let reason='';
+  if(changed.length){reason=prompt('Explain why you are correcting '+changed.length+' saved attendance record(s):','');if(!reason||!reason.trim()){toast('Correction cancelled. Enter a reason to save changes.');return;}reason=reason.trim();}
+  S.sessions[key] = { courseId: c.id, ttId: e.id, date: sh.date, slot: e.slot, marks };
+  changed.forEach(sid=>{S.audit.unshift({time:now().getTime(),actor:session.id,studentId:sid,courseId:c.id,date:sh.date,before:prev[sid],after:marks[sid],reason});notify(sid,'Attendance in '+c.code+' on '+fmtDate(sh.date)+' was corrected by '+session.name+'. Reason: '+reason);});
+  S.audit=S.audit.slice(0,500);
+  const words = { P: "Marked present", L: "Marked late", A: "Marked absent" };
+  Object.keys(marks).forEach(sid => {
+    if (prev[sid] === marks[sid] || (marks[sid] === "P" && !prev[sid])) return;
+    const p = stats(sid, c.id).pct;
+    notify(sid, words[marks[sid]] + " in " + c.code + " on " + fmtDate(sh.date) + ". Attendance in this course is now " + fmtPct(p) + "." + (p < S.settings.minPct ? " That is below the " + S.settings.minPct + "% minimum." : ""));
+  });
+  save(); render(); toast("Attendance saved for " + c.code + " on " + fmtDate(sh.date) + ".");
+}
+
+/* ============ start ============ */
+load();
+render();
+tick();
+setInterval(() => { tick(); if (session && ui.view === "today" && !document.activeElement.matches("input,select")) render(); }, 30000);
+</script>
+</body>
+</html>

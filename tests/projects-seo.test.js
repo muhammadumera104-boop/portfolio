@@ -90,8 +90,8 @@ describe('project data', () => {
     expect(ok({ challenges: [{ challenge: 'x', solution: '' }] })).toBe(false);
   });
   it('withBuiltInProjectDefaults fills missing features but never overrides the dashboard', () => {
-    expect(withBuiltInProjectDefaults({ slug: 'mediqueue' }).features.length).toBeGreaterThan(0);
-    expect(withBuiltInProjectDefaults({ slug: 'mediqueue', features: ['Mine'] }).features).toEqual(['Mine']);
+    expect(withBuiltInProjectDefaults({ slug: 'taskflow' }).features.length).toBeGreaterThan(0);
+    expect(withBuiltInProjectDefaults({ slug: 'taskflow', features: ['Mine'] }).features).toEqual(['Mine']);
     const custom = { slug: 'brand-new' };
     expect(withBuiltInProjectDefaults(custom)).toBe(custom);
   });

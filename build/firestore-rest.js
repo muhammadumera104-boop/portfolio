@@ -2,6 +2,8 @@
 // prerender them into plain HTML for search engines. No SDK, no credentials: the security rules already
 // allow anyone to read published posts. If anything fails, the caller falls back to the built-in posts.
 
+import { notRemoved } from '../src/data/removed.js';
+
 /** Firestore REST value -> plain JS value. */
 export function decodeValue(value) {
   if (value == null || typeof value !== 'object') return undefined;
@@ -52,4 +54,5 @@ export const fetchPublishedPosts = (projectId, options = {}) =>
   });
 
 /** Every project document (the rules let anyone read projects). */
-export const fetchProjects = (projectId, options = {}) => fetchCollection(projectId, 'projects', options);
+export const fetchProjects = async (projectId, options = {}) =>
+  (await fetchCollection(projectId, 'projects', options)).filter(notRemoved);

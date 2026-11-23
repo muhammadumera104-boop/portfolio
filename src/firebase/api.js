@@ -5,6 +5,7 @@ import {
   addDoc, updateDoc, increment, serverTimestamp,
 } from 'firebase/firestore';
 import { app, firebaseReady } from './app.js';
+import { notRemoved } from '../data/removed.js';
 import { newestFirst } from '../shared/utils.js';
 
 const db = () => {
@@ -23,7 +24,8 @@ const withTimeout = (promise, ms = 10000) =>
 const rows = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 const byOrder = (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0);
 
-export const listProjects = async () => rows(await withTimeout(getDocs(collection(db(), 'projects')))).sort(byOrder);
+export const listProjects = async () =>
+  rows(await withTimeout(getDocs(collection(db(), 'projects')))).filter(notRemoved).sort(byOrder);
 export const listSkills = async () => rows(await withTimeout(getDocs(collection(db(), 'skills')))).sort(byOrder);
 export const listExperiences = async () => rows(await withTimeout(getDocs(collection(db(), 'experiences')))).sort(byOrder);
 
