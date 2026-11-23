@@ -6,7 +6,7 @@ import { cleanPostHtml } from '../shared/sanitize.js';
 import { getPostBySlug, listPublishedPosts, countView, listComments, addComment } from '../firebase/api.js';
 import { firebaseReady } from '../firebase/app.js';
 import { commentSchema, fieldErrors } from '../shared/schemas.js';
-import { builtInPosts, withBuiltInDefaults } from '../data/posts.js';
+import { builtInPosts, withBuiltInDefaults, mergeBuiltInPosts } from '../data/posts.js';
 import { formatDate, relatedPosts, makeExcerpt, toDate } from '../shared/utils.js';
 import { postJsonLd, jsonLdText, absoluteUrl, postPath, socialImage, snippet } from '../shared/seo.js';
 import { articleHtml } from '../render/blog.js';
@@ -149,7 +149,7 @@ function renderPost(post, related, comments, live) {
       listComments(live.id).catch(() => []),
     ]);
     const post = withBuiltInDefaults(live);
-    return renderPost(post, relatedPosts(post, all.map(withBuiltInDefaults), 3, { fill: true }), comments, true);
+    return renderPost(post, relatedPosts(post, mergeBuiltInPosts(all), 3, { fill: true }), comments, true);
   }
 
   const bundled = builtInPosts.find((p) => p.slug === slug);

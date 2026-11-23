@@ -17,7 +17,7 @@ import { HOME_SEO, SEO_DOC_ID, resolveSeo } from '../src/shared/seo-settings.js'
 import { searchIndex } from '../src/shared/palette.js';
 import { SITE, absoluteUrl, blogJsonLd, homeJsonLd, postJsonLd, postPath, projectJsonLd, projectPath, snippet, socialImage } from '../src/shared/seo.js';
 import { isCloudinaryUrl } from '../src/shared/cloudinary.js';
-import { builtInPosts, withBuiltInDefaults } from '../src/data/posts.js';
+import { builtInPosts, mergeBuiltInPosts } from '../src/data/posts.js';
 import { projects as builtInProjects, webProjects, withBuiltInProjectDefaults, introVideo } from '../src/data/content.js';
 import { buildSeed } from '../src/data/seed.js';
 import { makeExcerpt, newestFirst, relatedPosts, toDate } from '../src/shared/utils.js';
@@ -99,7 +99,7 @@ export function seoPlugin() {
           console.warn(`[seo] could not read posts from Firestore (${error.message}); using the built-in posts.`);
         }
       }
-      const source = live.length ? live.map(withBuiltInDefaults) : builtInPosts.map((p) => ({ ...p, id: `built-in:${p.slug}` }));
+      const source = live.length ? mergeBuiltInPosts(live) : builtInPosts.map((p) => ({ ...p, id: `built-in:${p.slug}` }));
       const valid = source.filter((p) => {
         const ok = SLUG.test(String(p.slug || '')) && p.title && p.content;
         if (!ok) console.warn(`[seo] skipping a post without a valid slug/title/content: ${p.slug}`);

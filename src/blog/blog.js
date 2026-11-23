@@ -4,7 +4,7 @@
 import { mountShell, setMeta, setJsonLd } from './shell.js';
 import { listPublishedPosts } from '../firebase/api.js';
 import { firebaseReady } from '../firebase/app.js';
-import { builtInPosts, withBuiltInDefaults } from '../data/posts.js';
+import { builtInPosts, mergeBuiltInPosts } from '../data/posts.js';
 import { filterPosts, paginate, newestFirst } from '../shared/utils.js';
 import { blogJsonLd, jsonLdText, absoluteUrl } from '../shared/seo.js';
 import { blogPageHtml, postCard } from '../render/blog.js';
@@ -115,7 +115,7 @@ pager.addEventListener('click', (event) => {
       console.warn('[blog] using built-in posts:', error.message);
     }
   }
-  state.posts = live.length ? live.map(withBuiltInDefaults) : [...builtInPosts].sort(newestFirst);
+  state.posts = live.length ? mergeBuiltInPosts(live) : [...builtInPosts].sort(newestFirst);
   render();
   setJsonLd(jsonLdText(blogJsonLd(location.origin, state.posts)));
 })();

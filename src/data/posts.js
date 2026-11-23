@@ -151,7 +151,7 @@ export const builtInPosts = [
   },
   {
     slug: 'small-browser-apps-without-a-framework',
-    subtitle: 'Plain objects, optional storage, escaped output and accessibility habits from five small apps.',
+    subtitle: 'Plain objects, optional storage, escaped output and accessibility habits from small single-file apps.',
     category: 'Web Development',
     resources: [
       { url: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage', title: 'Window.localStorage (MDN)' },
@@ -163,20 +163,20 @@ export const builtInPosts = [
       { url: 'https://www.youtube.com/watch?v=y51Cv4wnsPw', title: 'Web app tutorial: JavaScript, mobile first, accessibility, persistent data (freeCodeCamp)' },
     ],
     title: 'Notes on building small browser apps without a framework',
-    excerpt: 'What building a quiz app, a study planner, a café site and a hospital queue taught me about state, storage and accessibility.',
+    excerpt: 'What building small single-file apps, such as a calculator, an attendance tool and a kanban board, taught me about state, storage and accessibility.',
     tags: ['JavaScript', 'Web', 'Accessibility'],
     content: `
-<p>Quizora, StudySpace, Noir &amp; Bean, Wanderlust and MediQueue are each a single HTML file with no framework and no build step. Working at that size makes a few habits very visible.</p>
+<p>My calculator, the GU TECH attendance page and TaskFlow are each built with plain HTML, CSS and JavaScript, with no framework. Working at that size makes a few habits very visible.</p>
 <h2>Keep state in plain objects and render from it</h2>
 <p>Each app holds its data in ordinary objects and has one function that draws the screen from them. When something changes, update the object and call the function. It is easier to reason about than patching the page in many places.</p>
 <h2>Treat storage as optional</h2>
-<p>All of these apps save progress with <code>localStorage</code>, and every read and write is wrapped in <code>try/catch</code>. Private windows and full storage can make it throw, and the app should keep working anyway.</p>
+<p>Most of these apps save progress with <code>localStorage</code> (TaskFlow uses IndexedDB), and every read and write is wrapped in <code>try/catch</code>. Private windows and full storage can make it throw, and the app should keep working anyway.</p>
 <pre><code>const save = () => {
   try { localStorage.setItem('key', JSON.stringify(data)); }
   catch (e) { /* storage unavailable: carry on without saving */ }
 };</code></pre>
 <h2>Escape anything that becomes HTML</h2>
-<p>If text from a form or a saved note is inserted with <code>innerHTML</code>, it has to be escaped first. StudySpace also strips scripts and event attributes from the rich-text notes it stores.</p>
+<p>If text from a form or a saved note is inserted with <code>innerHTML</code>, it has to be escaped first.</p>
 <h2>Accessibility is mostly small details</h2>
 <ul>
   <li>Use real buttons and labels, and keep a visible focus outline.</li>
@@ -185,7 +185,132 @@ export const builtInPosts = [
   <li>Respect <code>prefers-reduced-motion</code> and <code>prefers-color-scheme</code>.</li>
 </ul>
 <h2>Be honest about demo data</h2>
-<p>These projects use sample content, simulated queues and fictional brands. Saying so on the page, and in the project descriptions, is better than letting a demo pass for a finished product.</p>`,
+<p>The attendance page uses built-in demo accounts and keeps its data in the browser. Saying so on the page, and in the project description, is better than letting a demo pass for a finished product.</p>`,
+  },
+  {
+    slug: 'roles-shops-and-a-khata-ledger-in-shopsphere',
+    fromCode: true,
+    subtitle: 'One account that can buy and sell, five roles, and a credit ledger for shopkeepers.',
+    category: 'Full-stack',
+    resources: [
+      { url: 'https://github.com/muhammadumera104-boop/shop-sphere', title: 'ShopSphere source code (GitHub)' },
+      { url: 'https://www.prisma.io/docs/orm/prisma-schema/data-model/relations', title: 'Relations in Prisma (Prisma docs)' },
+      { url: 'https://nextjs.org/docs/app', title: 'The Next.js App Router (Next.js docs)' },
+    ],
+    coverImage: 'images/blog/shopsphere-marketplace.jpg',
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=lZPyX0RvKrc', title: 'Build & deploy a production-ready full-stack e-commerce website: Next.js, Stripe, PostgreSQL (EgbonTech)' },
+    ],
+    title: 'Roles, shops and a khata ledger: lessons from ShopSphere',
+    excerpt: 'How I modelled buyers, sellers, delivery partners and admins in one marketplace, and why the rules live on the server.',
+    tags: ['Next.js', 'Prisma', 'Full-stack'],
+    content: `
+<p>ShopSphere is my web technologies final project: a Daraz-style marketplace where many shops sell in one place, with a small credit ledger (a <em>khata</em>) for shopkeepers. It uses Next.js, TypeScript, Prisma and PostgreSQL. This note covers the design decisions that taught me the most.</p>
+<h2>One account, two modes</h2>
+<p>Instead of separate buyer and seller sign-ups, a single account can buy, and after opening a shop it can also sell. The shop starts as <strong>pending</strong>; an admin approves it before it appears in the marketplace. The roles are guest, buyer, seller, delivery partner and admin.</p>
+<h2>Rules belong on the server</h2>
+<p>Hiding a button in the page does not stop anyone from sending a request by hand. So the rules about who may edit a product, see an order or approve a shop are checked on the server, and the input is validated with Zod. A smoke script requests every page as every role and checks the status codes, which catches a page that is open to the wrong person.</p>
+<h2>A ledger is just careful bookkeeping</h2>
+<p>The khata records what a customer owes a shop: an entry when goods are given on credit, and an entry when money is received. The balance is the sum of the entries, never a number that is edited directly, so the history always explains the total.</p>
+<h2>What I would do differently</h2>
+<ul>
+  <li>Write the permission rules down as a table before writing any page.</li>
+  <li>Add automated end-to-end tests earlier. The Playwright tests found mistakes that I had not noticed by clicking around.</li>
+  <li>Payments are cash on delivery only. Card payments are a separate, larger job.</li>
+</ul>
+<p>I built this project with AI assistance and then read, ran and tested the code. The source is on GitHub.</p>`,
+  },
+  {
+    slug: 'one-codebase-many-stores-tenant-isolation-in-siteforge',
+    fromCode: true,
+    subtitle: 'How SiteForge keeps each business’s data apart while serving every store from the same code.',
+    category: 'Full-stack',
+    resources: [
+      { url: 'https://github.com/muhammadumera104-boop/sitekit', title: 'SiteForge source code (GitHub)' },
+      { url: 'https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/overview', title: 'Architect multitenant solutions on Azure (Microsoft Learn)' },
+      { url: 'https://owasp.org/Top10/A01_2021-Broken_Access_Control/', title: 'Broken Access Control (OWASP Top 10)' },
+    ],
+    coverImage: 'images/blog/siteforge-multi-tenant.jpg',
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=7MRugm27CJo', title: 'Tenant isolation and data partitioning (AWS Partner Network)' },
+      { url: 'https://www.youtube.com/watch?v=A8_FLPHc4KU', title: 'Designing scalable multi-tenant architectures with PostgreSQL (Postgres Conference)' },
+    ],
+    title: 'One codebase, many stores: tenant isolation in SiteForge',
+    excerpt: 'SiteForge serves many customer websites from one codebase. The hard part is making sure one store can never see another store’s data.',
+    tags: ['Multi-tenant', 'MongoDB', 'Security'],
+    content: `
+<p>SiteForge is a platform where one codebase serves many customer websites, such as restaurants and shops. Each customer is a <strong>tenant</strong> with its own public site, dashboard and staff. Building it made multi-tenancy very concrete for me.</p>
+<h2>Shared collections, a tenantId on every record</h2>
+<p>All tenants share the same database collections, and every tenant-owned document carries a <code>tenantId</code>. That keeps one codebase and one set of indexes to maintain. The price is that every query must be scoped, so forgetting a filter would leak data.</p>
+<h2>Never trust the request for the tenant</h2>
+<p>For a logged-in store user, the tenant id comes from the account, not from the request body. A user cannot ask for another store by editing a field. Platform staff can act on a store through a header, and each of those actions is written to an audit log.</p>
+<h2>Roles inside a tenant</h2>
+<p>One permission matrix decides what each role can do: owner and manager, editor, cashier and vendor. A cashier sees only their branch; a vendor manages only the stock of their own branch. The page receives the user’s permission list from the server and shows only what is allowed, but the server checks again on every request.</p>
+<h2>Tests for the dangerous parts</h2>
+<p>The automated tests focus on tenant isolation, the permission matrix, reserved addresses and suspended stores. A mistake in those areas would be serious, so they are checked every time.</p>
+<h2>What is not built</h2>
+<p>Online card payments are not built; checkout is cash on delivery, and a custom role editor is left for later. I built this with AI assistance and I am still learning the architecture behind it.</p>`,
+  },
+  {
+    slug: 'a-phone-companion-that-keeps-your-data-on-the-phone',
+    fromCode: true,
+    subtitle: 'Privacy rules for MindBridge that a unit test can check, and an app that still works offline.',
+    category: 'Web Development',
+    resources: [
+      { url: 'https://github.com/muhammadumera104-boop/digital-well-being', title: 'MindBridge source code (GitHub)' },
+      { url: 'https://web.dev/learn/pwa', title: 'Learn Progressive Web Apps (web.dev)' },
+      { url: 'https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API', title: 'Service Worker API (MDN)' },
+    ],
+    coverImage: 'images/blog/mindbridge-private-by-design.jpg',
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=sFsRylCQblw', title: 'Progressive Web Apps in 100 seconds: build a PWA from scratch (Fireship)' },
+    ],
+    title: 'A phone companion that keeps your data on the phone',
+    excerpt: 'MindBridge helps students use their phones on purpose. Its privacy promises are rules that the tests enforce.',
+    tags: ['PWA', 'Privacy', 'JavaScript'],
+    content: `
+<p>MindBridge started as a Design Thinking assignment: interviews with students, a ranked list of problems, and ideas to solve them. The prototype turns the ten ideas we kept into one small app: decide how long before you open the phone, get a gentle warning before time is up, wind down at night, and always know where a real person is.</p>
+<h2>Privacy as a rule, not a promise</h2>
+<p>There is no account, no analytics and no server that could receive anything. Everything is kept in <code>localStorage</code>, and nothing is saved until the student accepts the privacy note. A unit test fails if a network call or a third-party link is added, so the promise cannot quietly break later.</p>
+<h2>Honest about what a website cannot do</h2>
+<p>A web page cannot read real screen time or silence other apps. So sessions are planned and logged by the student, and the app explains how to turn on the phone’s own Do Not Disturb. The five-minute warning needs the page open or installed. Saying this plainly is better than pretending.</p>
+<h2>Works offline, installs like an app</h2>
+<p>A web manifest and a service worker make it installable and usable without a connection. The whole app is one HTML file, so there is nothing to build and little to go wrong.</p>
+<h2>Design choices that matter</h2>
+<ul>
+  <li>No streaks, scores or red warnings, because shame is a poor way to change a habit.</li>
+  <li>One optional five-minute extension with no penalty.</li>
+  <li>A real person is always one tap away; MindBridge is not a counsellor.</li>
+</ul>`,
+  },
+  {
+    slug: 'a-kanban-board-with-a-database-inside-the-browser',
+    fromCode: true,
+    subtitle: 'Create, read, update and delete with IndexedDB, and a board that works without drag and drop.',
+    category: 'Web Development',
+    resources: [
+      { url: 'https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB', title: 'Using IndexedDB (MDN)' },
+      { url: 'https://developer.mozilla.org/en-US/docs/Web/API/HTML_Drag_and_Drop_API', title: 'HTML Drag and Drop API (MDN)' },
+    ],
+    coverImage: 'images/blog/taskflow-indexeddb.jpg',
+    videos: [
+      { url: 'https://www.youtube.com/watch?v=z-Lc2Og5AxQ', title: 'IndexedDB full CRUD operations in simple JavaScript (Code 180)' },
+    ],
+    title: 'A kanban board with a database inside the browser',
+    excerpt: 'TaskFlow keeps its tasks in IndexedDB, so they survive a reload with no server. Here is how the pieces fit.',
+    tags: ['JavaScript', 'IndexedDB', 'Web'],
+    content: `
+<p>TaskFlow is a kanban board with three columns: To do, In progress and Done. Unlike my other small apps it does not use <code>localStorage</code>; the tasks live in <strong>IndexedDB</strong>, the browser’s built-in database. It was my way of learning how a database-backed app is structured before writing a server.</p>
+<h2>A small wrapper around a clumsy API</h2>
+<p>IndexedDB is powerful but callback-heavy. I wrapped it in a few promise-based functions: open, get all, put, delete and clear, each inside its own transaction. The rest of the app never touches the raw API.</p>
+<h2>Write first, then draw</h2>
+<p>The screen is drawn from an in-memory copy of the tasks. Every change is written to the database first; only when that succeeds does the copy change and the board redraw. If a write fails, the screen never shows something that was not saved.</p>
+<h2>Do not trust a title</h2>
+<p>Task titles are inserted as text, never as HTML, so a title cannot inject markup into the page.</p>
+<h2>Drag and drop is not enough</h2>
+<p>Dragging cards is nice with a mouse, but it does not work well on phones or with a keyboard. So every card also has move buttons, and the controls are large enough to tap. Search, a priority filter and overdue highlighting make the board useful, and a JSON export keeps the data portable.</p>
+<h2>Next steps</h2>
+<p>Sorting inside a column, undo for deletes and automated tests for the database layer. A server version would replace the wrapper with API calls and keep the rest.</p>`,
   },
 ].map((post) => ({
   authorName: AUTHOR, coverImage: '', subtitle: '', category: '', videos: [], resources: [], published: true, createdAt: DATE, ...post,
@@ -208,4 +333,15 @@ export function withBuiltInDefaults(post) {
     videos: Array.isArray(post.videos) ? post.videos : builtIn.videos,
     resources: Array.isArray(post.resources) ? post.resources : builtIn.resources,
   };
+}
+
+/**
+ * Live posts from Firestore (with built-in defaults filled in) plus the posts written in this file that were
+ * added after the database was filled (marked fromCode), so they show up without re-seeding.
+ */
+export function mergeBuiltInPosts(livePosts) {
+  const live = livePosts.map(withBuiltInDefaults);
+  const have = new Set(live.map((p) => p.slug));
+  const extra = builtInPosts.filter((p) => p.fromCode && !have.has(p.slug)).map((p) => ({ ...p, id: `built-in:${p.slug}` }));
+  return [...live, ...extra];
 }
