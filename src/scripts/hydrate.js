@@ -6,6 +6,7 @@ import { firebaseReady } from '../firebase/app.js';
 import { projects as builtIn, webProjects, now as builtInNow, availability as builtInAvailability } from '../data/content.js';
 import { skillRows } from '../render/sections/about.js';
 import { moreProjectsInner } from '../render/sections/projects.js';
+import { caseStudyRecords, projectGrid } from '../render/pages/parts.js';
 import { timelineRows, recognitionItems } from '../render/sections/closing.js';
 import { nowHtml } from '../render/sections/now.js';
 import { availabilityHtml } from '../render/sections/availability.js';
@@ -19,8 +20,14 @@ const $ = (selector, root = document) => root.querySelector(selector);
 // The filter buttons are handled by scripts/more-projects.js (one listener on the container).
 function renderMore(extra) {
   const host = $('[data-more-projects]');
-  if (!host || !extra.length) return;
-  host.innerHTML = moreProjectsInner(extra, false);
+  if (host && extra.length) host.innerHTML = moreProjectsInner(extra, false);
+  // The projects page: the case studies first, then the live list, with the visitor's filter re-applied.
+  const grid = $('[data-project-grid]');
+  if (grid && extra.length) {
+    const items = [...caseStudyRecords(), ...extra.map((p) => ({ ...p, category: p.category || 'Web' }))];
+    grid.innerHTML = projectGrid(items, { reveal: false });
+    grid.closest('[data-gallery]')?.dispatchEvent(new Event('gallery:update'));
+  }
 }
 
 export async function hydrate() {

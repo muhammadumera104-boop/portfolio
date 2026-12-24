@@ -3,7 +3,7 @@ import { esc } from '../src/render/util.js';
 import { SITE, jsonLdText, absoluteUrl, postPath } from '../src/shared/seo.js';
 import { makeExcerpt, toDate } from '../src/shared/utils.js';
 
-export const DEFAULT_IMAGE = { path: '/og-image.png', alt: 'M. Umer — Software, from the ground up.', width: 1200, height: 630 };
+export const DEFAULT_IMAGE = { path: '/og-image.png', alt: 'Muhammad Umer Rizwan — Software, from the ground up. Computer science student at GU TECH, Karachi.', width: 1200, height: 630 };
 
 /** The site's public address, without a trailing slash. Vercel provides the production domain at build time. */
 export function resolveSiteUrl(env = {}) {

@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { ur, urdu, isolateLatin, LANG_BUTTON, readsAsEnglish } from '../src/shared/i18n-ur.js';
 import { header } from '../src/render/sections/header.js';
 import { footer } from '../src/render/sections/closing.js';
-import { render } from '../src/render/index.js';
+import { render, renderSite } from '../src/render/index.js';
 import { esc } from '../src/render/util.js';
 
 const read = (path) => readFileSync(resolve(import.meta.dirname, '..', path), 'utf8');
@@ -52,7 +52,7 @@ describe('the dictionary', () => {
     }
   });
   it('no dead entries: every English key (except the few that only appear after a click or a language change) is on the page', () => {
-    const page = `${render()}${header('', '')}${footer('')}`;
+    const page = `${renderSite()}${header()}${footer()}`;
     const dynamic = new Set(['Switch to light theme', 'Close menu', 'Not taking internships right now', 'Introduction', 'Learning']);
     const missing = entries.map(([english]) => english).filter((english) => !dynamic.has(english) && !page.includes(esc(english)) && !page.includes(english));
     expect(missing, `keys that are not on the page: ${missing.join(' | ')}`).toEqual([]);
@@ -108,9 +108,10 @@ describe('the language button and wiring', () => {
   });
   it('starts on the home page and on the sub-pages, and the stylesheet is loaded on both', () => {
     expect(read('src/main.js')).toContain('initLang');
-    expect(read('src/main.js')).toContain("import './styles/rtl.css'");
+    expect(read('src/main.js')).toContain("import './styles/index.js'");
+    expect(read('src/styles/index.js')).toContain("import './rtl.css'");
     expect(read('src/blog/shell.js')).toContain('initLang');
-    expect(read('src/blog/shell.js')).toContain("import '../styles/rtl.css'");
+    expect(read('src/blog/shell.js')).toContain("import '../styles/index.js'");
   });
   it('remembers the choice and honours ?lang=ur, with storage failures handled', () => {
     const code = read('src/scripts/lang.js');

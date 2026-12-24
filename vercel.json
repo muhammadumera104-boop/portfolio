@@ -28,8 +28,48 @@
     },
     {
       "source": "/project.html",
-      "destination": "/#projects",
-      "permanent": false
+      "destination": "/projects/",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/skills",
+      "destination": "/skills/",
+      "permanent": true
+    },
+    {
+      "source": "/journey",
+      "destination": "/journey/",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/projects/",
+      "permanent": true
+    },
+    {
+      "source": "/experience",
+      "destination": "/experience/",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/",
+      "permanent": true
+    },
+    {
+      "source": "/education",
+      "destination": "/experience/",
+      "permanent": true
+    },
+    {
+      "source": "/education/",
+      "destination": "/experience/",
+      "permanent": true
     }
   ],
   "rewrites": [

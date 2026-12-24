@@ -1,24 +1,18 @@
 // Page frame shared by the blog list and post pages: the same header and footer as the home page.
 // The build prerenders this frame (and the post content) into the HTML so search engines can read it;
 // here we only attach behaviour, or build the frame if the page was opened without prerendering.
-import '@fontsource-variable/dm-sans/opsz.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
-import '../styles/tokens.css';
-import '../styles/base.css';
-import '../styles/layout.css';
-import '../styles/components.css';
-import '../styles/app.css';
-import '../styles/rtl.css';
+import '../styles/index.js';
 import { shellHtml, BLOG_PATH } from '../render/shell.js';
 import { initTheme } from '../scripts/theme.js';
 import { initNav } from '../scripts/nav.js';
 import { initPalette } from '../scripts/palette.js';
 import { initLang } from '../scripts/lang.js';
+import { initNavInk, initPageMotion } from '../scripts/page-motion.js';
 
 /** Returns the <main> element to render into. */
 export function mountShell({ current = BLOG_PATH } = {}) {
   if (!document.getElementById('main')) document.body.insertAdjacentHTML('afterbegin', shellHtml({ current }));
-  [initTheme, initNav, initPalette, initLang].forEach((init) => {
+  [initTheme, initNav, initNavInk, initPalette, initLang, initPageMotion].forEach((init) => {
     try {
       init();
     } catch (error) {

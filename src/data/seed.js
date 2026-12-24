@@ -11,7 +11,7 @@ export function buildSeed() {
       data: {
         title: p.title,
         slug: p.id,
-        category: p.kind.split('·')[0].trim(),
+        category: 'Systems & algorithms',
         kind: p.kind,
         status: p.status,
         summary: p.summary,
@@ -27,6 +27,9 @@ export function buildSeed() {
         challenges: p.challenges || [],
         lessons: p.lessons || [],
         process: p.process || '',
+        testing: p.testing || '',
+        contribution: p.contribution || '',
+        visual: p.visual || '',
         featured: true,
         displayOrder: i + 1,
       },

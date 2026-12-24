@@ -59,7 +59,7 @@ describe('what can be found', () => {
     const sections = sectionItems();
     for (const n of nav) expect(sections.some((s) => s.title === n.label), n.label).toBe(true);
     for (const s of sections) expect(isSitePath(s.url), s.url).toBe(true);
-    expect(sections.find((s) => s.title === 'About').url).toBe('/#about');
+    expect(sections.find((s) => s.title === 'About').url).toBe('/about/');
     expect(sections.find((s) => s.title === 'Blog').url).toBe('/blog/');
   });
   it('lists the projects that ship with the site, including the three case studies', () => {
@@ -72,8 +72,8 @@ describe('what can be found', () => {
     const all = [...sectionItems(), ...builtInProjectItems()];
     expect(rankItems(all, 'edutrack')[0].url).toBe('/projects/edutrack/');
     expect(rankItems(all, 'allocator')[0].url).toBe('/projects/allocator/');
-    expect(rankItems(all, 'contact')[0].url).toBe('/#contact');
-    expect(rankItems(all, 'university')[0].title).toBe('Education');
+    expect(rankItems(all, 'contact')[0].url).toBe('/contact/');
+    expect(rankItems(all, 'university')[0].title).toBe('Experience');
   });
 });
 

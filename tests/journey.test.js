@@ -75,7 +75,7 @@ describe('journey section', () => {
   it('says the light stops at each step, escapes text, and has a nav item pointing at it', () => {
     expect(html).toContain('stops at each step');
     expect(html).not.toMatch(/<script/i);
-    expect(nav.some((n) => n.href === '#journey')).toBe(true);
+    expect(nav.some((n) => n.href === '/journey/')).toBe(true);
   });
 });
 

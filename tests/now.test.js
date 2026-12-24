@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { cleanNow, resolveNow, hasNowContent, validMonth, NOW_DOC_ID, MAX_LINES } from '../src/shared/now.js';
 import { nowHtml, nowSlot } from '../src/render/sections/now.js';
 import { nowSchema, experienceSchema } from '../src/shared/schemas.js';
-import { render } from '../src/render/index.js';
+import { renderPage } from '../src/render/index.js';
 import { now as builtInNow } from '../src/data/content.js';
 import { swap } from '../build/seo.js';
 import { decodeDocument } from '../build/firestore-rest.js';
@@ -108,20 +108,20 @@ describe('nowSlot and the home page', () => {
     expect(nowSlot(saved)).not.toContain(builtInNow.building[0]);
     expect(nowSlot(saved)).toMatch(/^<div data-now>/);
   });
-  it('the home page has the Now section after Education, wrapped in the markers the build swaps', () => {
-    const page = render();
+  it('the journey page has the Now section after the timeline, wrapped in the markers the build swaps', () => {
+    const page = renderPage('journey');
     expect(page).toContain('<!--now:start-->');
     expect(page).toContain('<!--now:end-->');
-    expect(page.indexOf('id="education"')).toBeLessThan(page.indexOf('id="now"'));
+    expect(page.indexOf('id="journey"')).toBeLessThan(page.indexOf('id="now"'));
     expect(page).toContain('data-now');
   });
   it('the build can swap in the saved version, and swapping twice gives the same page', () => {
-    const page = render();
+    const page = renderPage('journey');
     const once = swap(page, 'now', nowSlot(saved));
     expect(once).toContain('A saved building line');
     expect(once).not.toContain(builtInNow.building[0]);
     expect(swap(once, 'now', nowSlot(saved))).toBe(once);
-    expect(once).toContain('id="contact"'); // the rest of the page is untouched
+    expect(once).toContain('site-footer'); // the rest of the page is untouched
   });
 });
 

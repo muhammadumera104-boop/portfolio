@@ -33,13 +33,13 @@ describe('projectPageHtml', () => {
     }
   });
   it('escapes the title and renders breadcrumbs with links back to home and projects', () => {
-    expect(html).toContain('<h1 id="project-title" class="project-page__title">Demo &lt;App&gt;</h1>');
+    expect(html).toMatch(/<h1 id="project-title" class="case__title"[^>]*>.*Demo &lt;App&gt;.*<\/h1>/s);
     expect(html).toContain('aria-label="Breadcrumb"');
-    expect(html).toContain('href="/#projects"');
+    expect(html).toContain('href="/projects/"');
   });
   it('gives every screenshot alt text and an optimised, linked image', () => {
     expect(html).toContain('alt="Home screen"');
-    expect(html).toContain('c_limit,w_800,q_auto,f_auto');
+    expect(html).toContain('c_limit,w_960,q_auto,f_auto');
     expect(html).toContain('target="_blank"');
   });
   it('links the live demo (a local demo stays on this site) and GitHub in a new tab', () => {
@@ -157,7 +157,7 @@ describe('home page and 404', () => {
   it('the 404 page explains the problem and links back to home, blog, projects and contact', () => {
     const html = notFoundHtml();
     expect(html).toContain('<h1');
-    for (const href of ['href="/"', 'href="/blog/"', 'href="/#projects"', 'href="/#contact"']) expect(html).toContain(href);
+    for (const href of ['href="/"', 'href="/blog/"', 'href="/projects/"', 'href="/contact/"']) expect(html).toContain(href);
   });
 });
 

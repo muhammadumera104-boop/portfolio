@@ -101,7 +101,7 @@ export function projectJsonLd({ siteUrl, project, description }) {
       main,
       breadcrumbs(siteUrl, [
         ['Home', '/'],
-        ['Projects', '/#projects'],
+        ['Projects', '/projects/'],
         [project.title, projectPath(project.slug)],
       ]),
     ],
@@ -120,27 +120,74 @@ export function breadcrumbs(siteUrl, trail) {
   };
 }
 
+/** The person behind the site, as one reusable schema.org node (pages refer to it by its @id). */
+export function personNode(siteUrl) {
+  const home = absoluteUrl(siteUrl, '/');
+  return {
+    '@type': 'Person',
+    '@id': `${home}#person`,
+    name: SITE.name,
+    alternateName: ['Umer Lakhani', 'M. Umer', 'Muhammad Umer', 'Umer Rizwan'],
+    givenName: 'Muhammad Umer',
+    familyName: 'Rizwan',
+    url: home,
+    image: absoluteUrl(siteUrl, '/images/umer-rizwan.jpg'),
+    email: `mailto:${SITE.email}`,
+    jobTitle: 'Computer Science student & software developer',
+    description: 'BSCS student at GU TECH, Karachi, building projects in C, C++, Python and web development. Open to software engineering and frontend internships.',
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'GU TECH', address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' } },
+    alumniOf: [
+      { '@type': 'EducationalOrganization', name: 'Govt. Degree Boys College Gulistan-e-Johar' },
+      { '@type': 'EducationalOrganization', name: 'Bait-Ul-Ilm Secondary School' },
+    ],
+    address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' },
+    knowsLanguage: ['en', 'ur'],
+    knowsAbout: ['C', 'C++', 'Python', 'Object-oriented programming', 'Data structures', 'Algorithms', 'DBMS', 'HTML', 'CSS', 'JavaScript', 'Web development'],
+    sameAs: SITE.sameAs,
+  };
+}
+
+/**
+ * schema.org graph for an inner page (About, Skills, Journey, Projects, Experience, Contact): the page itself, typed to
+ * fit (ProfilePage, CollectionPage, ContactPage or WebPage), its breadcrumbs, and the person it is about.
+ */
+export function pageJsonLd(siteUrl, { path, name, description, type = 'WebPage', items = [] }) {
+  const url = absoluteUrl(siteUrl, path);
+  const home = absoluteUrl(siteUrl, '/');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': type,
+        '@id': `${url}#page`,
+        url,
+        name,
+        description,
+        inLanguage: 'en',
+        isPartOf: { '@id': `${home}#website` },
+        about: { '@id': `${home}#person` },
+        ...(type === 'ProfilePage' ? { mainEntity: { '@id': `${home}#person` } } : {}),
+        ...(items.length
+          ? { mainEntity: { '@type': 'ItemList', itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: absoluteUrl(siteUrl, p.url) })) } }
+          : {}),
+      },
+      breadcrumbs(siteUrl, [
+        ['Home', '/'],
+        [name.split(' — ')[0], path],
+      ]),
+      personNode(siteUrl),
+      { '@type': 'WebSite', '@id': `${home}#website`, url: home, name: `${SITE.name} — Portfolio`, publisher: { '@id': `${home}#person` } },
+    ],
+  };
+}
+
 /** schema.org graph for the home page: person + website + profile page. */
 export function homeJsonLd(siteUrl, { projects = [], video = null } = {}) {
   const home = absoluteUrl(siteUrl, '/');
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Person',
-        '@id': `${home}#person`,
-        name: SITE.name,
-        alternateName: ['Umer Lakhani', 'M. Umer', 'Muhammad Umer', 'Umer Rizwan'],
-        url: home,
-        image: absoluteUrl(siteUrl, '/images/umer-rizwan.jpg'),
-        email: `mailto:${SITE.email}`,
-        jobTitle: 'Computer Science student & software developer',
-        description: 'BSCS student at GU TECH, Karachi, building projects in C, C++, Python and web development.',
-        alumniOf: { '@type': 'CollegeOrUniversity', name: 'GU TECH' },
-        address: { '@type': 'PostalAddress', addressLocality: 'Karachi', addressCountry: 'PK' },
-        knowsAbout: ['C', 'C++', 'Python', 'JavaScript', 'Data structures', 'Algorithms', 'Web development'],
-        sameAs: SITE.sameAs,
-      },
+      personNode(siteUrl),
       {
         '@type': 'WebSite',
         '@id': `${home}#website`,

@@ -1,6 +1,6 @@
 // Admin dashboard. Plain DOM + event delegation; no framework.
 // Authorisation is enforced by firestore.rules / storage.rules — the client checks only improve the UX.
-import '@fontsource-variable/dm-sans/opsz.css';
+import '@fontsource-variable/inter-tight/index.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';

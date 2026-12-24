@@ -44,7 +44,7 @@ export const builtInPosts = [
   <li>Allocate several small blocks, then free every other one. Ask for a large block. It fails, even though enough memory is free in total.</li>
   <li>Now free the blocks in between. With coalescing, the neighbours merge and the large request succeeds.</li>
 </ul>
-<p>The home page has an interactive sketch of exactly this, written in JavaScript, with a choice between first fit and best fit. The original study project is in C.</p>`,
+<p>The <a href="/projects/allocator/">allocator case study</a> has an interactive sketch of exactly this, written in JavaScript, with a choice between first fit and best fit. The original study project is in C.</p>`,
   },
   {
     slug: 'dijkstra-vs-a-star',
@@ -78,7 +78,7 @@ export const builtInPosts = [
   <li>A* usually visits far fewer cells when there is a fairly direct route to the goal.</li>
   <li>Walls that force a long detour shrink the advantage, because the heuristic knows nothing about walls.</li>
 </ul>
-<p>The pathfinding sketch on the home page lets you run BFS, Dijkstra and A* on the same maze and compare how many cells each one visits.</p>`,
+<p>The pathfinding sketch on the <a href="/projects/algovisualizer/">AlgoVisualizer case study</a> lets you run BFS, Dijkstra and A* on the same maze and compare how many cells each one visits.</p>`,
   },
   {
     slug: 'what-the-database-should-enforce-in-a-role-based-lms',

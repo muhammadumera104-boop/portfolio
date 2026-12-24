@@ -27,15 +27,23 @@ export const links = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/muhammad-umer-7aaa73436', handle: 'muhammad-umer-7aaa73436' },
 ];
 
+// Every item is its own page (clean URLs, prerendered at build time). Older #section links on the home page still work.
 export const nav = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Journey', href: '#journey' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Education', href: '#education' },
+  { label: 'About', href: '/about/' },
+  { label: 'Skills', href: '/skills/' },
+  { label: 'Journey', href: '/journey/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Experience', href: '/experience/' },
   { label: 'Blog', href: '/blog/' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Contact', href: '/contact/' },
 ];
+
+// The statement under the home hero. Its words fill in as the visitor scrolls (scripts/motion.js).
+export const manifesto = {
+  text: 'I learned to program from the ground up: C first, then C++ and objects, then Python and algorithms. Now I build for the web, and I still want to know why every line works.',
+  sub: 'Computer science student at GU TECH, Karachi.',
+  subMuted: 'Looking for software engineering and frontend internships.',
+};
 
 // Layers of the hero illustration, bottom to top. `current` marks what is being learned now.
 export const foundations = [
@@ -60,12 +68,15 @@ export const about = {
   ],
 };
 
-// level: 'practiced' | 'learning' | 'exploring'
+// level: 'practiced' | 'learning' | 'exploring'. Only real, verifiable skills; no ratings or percentages.
+// "Exploring" groups are tools met while building projects (several with AI assistance), not claimed expertise.
 export const skills = [
-  { group: 'Programming', level: 'practiced', note: 'Coursework and independent study.', items: ['C', 'C++', 'Python', 'Object-oriented programming'] },
-  { group: 'Core computer science', level: 'practiced', note: 'How I structure and reason about software.', items: ['DBMS', 'Data structures', 'Algorithms', 'Memory basics'] },
-  { group: 'Workflow', level: 'practiced', note: 'Habits across assignments and personal work.', items: ['Problem decomposition', 'Modular design', 'Debugging'] },
-  { group: 'Frontend', level: 'learning', note: 'Building web foundations through practice.', items: ['HTML', 'CSS', 'JavaScript'] },
+  { group: 'Programming languages', level: 'practiced', note: 'Coursework and independent study.', items: ['C', 'C++', 'Python'] },
+  { group: 'Computer science fundamentals', level: 'practiced', note: 'How I structure and reason about software.', items: ['Object-oriented programming', 'Data structures', 'Algorithms', 'Memory basics', 'Problem decomposition', 'Modular design', 'Debugging'] },
+  { group: 'Databases', level: 'practiced', note: 'Relational database systems from intermediate studies.', items: ['DBMS', 'Relational design'] },
+  { group: 'Frontend development', level: 'learning', note: 'Building web foundations through practice.', items: ['HTML', 'CSS', 'JavaScript'] },
+  { group: 'Backend development', level: 'exploring', note: 'Met while building the full-stack projects.', items: ['Node.js', 'Express', 'REST APIs'] },
+  { group: 'Development tools', level: 'exploring', note: 'Used to build, version and deploy projects.', items: ['Git & GitHub', 'Vite', 'Vercel', 'Firebase'] },
   { group: 'Design & research', level: 'exploring', note: 'Thinking about the people who use software.', items: ['Technical research', 'Requirements', 'Accessibility basics'] },
 ];
 
@@ -96,6 +107,8 @@ export const projects = [
     outcome: 'A working console program with 34 passing checks (also at -O0 to -O3), and practice with inheritance, polymorphism, file handling and validation.',
     tech: ['C++17', 'OOP', 'File I/O', 'Validation'],
     visual: 'edutrack',
+    testing: '34 automated checks cover validation, file loading, GPA weighting and polymorphic printing, and they pass at every optimisation level from -O0 to -O3.',
+    contribution: 'A solo study project, written with AI assistance (Claude), then compiled, run and tested by me.',
     repo: `${CASE_STUDY_REPO}/edutrack`,
     demo: null,
     process: `${AI_NOTE}\n\nThe design came first: one abstract class, two subclasses, a registry that owns them, and a text file format. Validation was written before the menu, so every rule has a test.`,
@@ -133,6 +146,8 @@ export const projects = [
     outcome: 'On the built-in grid BFS takes 18 steps at cost 30, while Dijkstra takes 24 steps at cost 24. A deeper feel for how cost and heuristics change what a search does.',
     tech: ['Python 3', 'Dijkstra', 'A*', 'Graph theory'],
     visual: 'pathfinder',
+    testing: '15 tests pin down shortest versus cheapest paths, an unreachable goal, a start inside a wall and repeatable mazes for several seeds.',
+    contribution: 'A solo study project, written with AI assistance (Claude), then run and tested by me.',
     repo: `${CASE_STUDY_REPO}/algovisualizer`,
     demo: null,
     process: `${AI_NOTE}\n\nThe grid and the four algorithms came first, then the text renderer, then the maze generator. The tests pin down the behaviour that matters: shortest versus cheapest, no route, a start inside a wall, and repeatable mazes.`,
@@ -170,6 +185,8 @@ export const projects = [
     outcome: 'A working allocator with a demo that shows fragmentation and coalescing, and a 20,000-step random stress test that checks no block is ever overwritten.',
     tech: ['ANSI C', 'Pointers', 'Memory', 'Data structures'],
     visual: 'heap',
+    testing: '11,234 automated checks, including a 20,000-step random stress test that fills every block with a pattern and verifies it before freeing; heap_check() runs after almost every step.',
+    contribution: 'A solo study project, written with AI assistance (Claude), then compiled, run and tested by me.',
     repo: `${CASE_STUDY_REPO}/allocator`,
     demo: null,
     process: `${AI_NOTE}\n\nThe block header and the invariants came first; the invariants became heap_check(). Allocation, freeing and coalescing were added in that order, and the checker ran after almost every test step.`,
@@ -198,6 +215,8 @@ export const projects = [
 export const webProjects = [
   {
     slug: 'gu-tech-lms',
+    testing: '59 automated API tests.',
+    contribution: 'Built with AI assistance: my first full-stack build, covering authentication, authorisation, a relational schema and tests.',
     features: [
       'Admins approve accounts and publish courses',
       'Teachers run lessons, assignments, grading and server-scored timed quizzes',
@@ -260,6 +279,8 @@ export const webProjects = [
   },
   {
     slug: 'souqly',
+    testing: 'About 214 automated server and shared tests, plus a security review of the first two phases whose findings were fixed.',
+    contribution: 'Built phase by phase with AI assistance. Still in progress: admin tools, seller growth features and final polish are to come.',
     features: [
       'Every user is a buyer by default and can switch to seller mode to run a store',
       'Roles for buyer, seller, rider and admin, with per-store staff and custom roles',
@@ -291,6 +312,7 @@ export const webProjects = [
   },
   {
     slug: 'siteforge',
+    contribution: 'Built with AI assistance, from a software requirements specification.',
     features: [
       'One codebase serves many customer websites (multi-tenant)',
       'Admin portal, per-store dashboards and public store sites',
@@ -320,6 +342,8 @@ export const webProjects = [
   },
   {
     slug: 'mindbridge',
+    testing: '14 unit tests, including one that fails if any network call or third-party link is added.',
+    contribution: 'Built from a Design Thinking report: research findings turned into a working prototype.',
     features: [
       'Decide how long before opening the phone, with a warning before time is up',
       'Evening wind-down checklist and quiet hours',
@@ -372,6 +396,7 @@ export const webProjects = [
   },
   {
     slug: 'calculator',
+    contribution: 'Built in my first semester to practise HTML, CSS and JavaScript.',
     features: ['Addition, subtraction, multiplication and division', 'Clear button', 'Responsive layout'],
     title: 'Calculator',
     category: 'Web',
@@ -480,7 +505,7 @@ export const journey = [
     title: 'Python and algorithms',
     place: 'Self-taught',
     tech: ['Python', 'Algorithms', 'Memory'],
-    text: 'Python on my own, plus studies of path-finding (BFS, Dijkstra, A*) and memory allocation that became the interactive demos on this page.',
+    text: 'Python on my own, plus studies of path-finding (BFS, Dijkstra, A*) and memory allocation that became the interactive demos in two case studies.',
   },
   {
     when: 'Now',
@@ -595,5 +620,11 @@ export const contact = {
 export function withBuiltInProjectDefaults(project) {
   const builtIn = webProjects.find((p) => p.slug === project.slug);
   if (!builtIn) return project;
-  return { ...project, features: project.features?.length ? project.features : builtIn.features || [] };
+  return {
+    ...project,
+    features: project.features?.length ? project.features : builtIn.features || [],
+    // Write-up fields the dashboard does not edit (yet) come from the code.
+    testing: project.testing || builtIn.testing || '',
+    contribution: project.contribution || builtIn.contribution || '',
+  };
 }

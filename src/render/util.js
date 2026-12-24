@@ -20,10 +20,11 @@ export const arrow = (dir = 'ne') => {
 };
 
 // A section heading whose lines are revealed one by one. `lines` sets the intended line breaks.
+// Same markup as pages/parts.js sectionHead(), so older sections share the new look.
 export const heading = ({ index, label, lines, id, tag = 'h2' }) => `
-  <header class="section-head">
-    <p class="label section-head__label"><span class="section-head__index">(${esc(index)})</span> ${esc(label)}</p>
-    <${tag} class="section-head__title" id="${id}" data-lines>${list(lines, (line) => `<span class="line"><span class="line__inner">${line}</span></span>`)}</${tag}>
+  <header class="s-head">
+    <div class="s-head__top"><p class="eyebrow"><span class="eyebrow__index">(${esc(index)})</span> ${esc(label)}</p></div>
+    <${tag} class="s-head__title" id="${id}" data-lines>${list(lines, (line) => `<span class="line"><span class="line__inner">${line}</span></span>`)}</${tag}>
   </header>`;
 
 export const external = (href, text, cls = '') =>

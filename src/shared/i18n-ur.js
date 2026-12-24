@@ -11,6 +11,12 @@
 
 export const ur = {
   // ── header, menu, footer
+  Home: 'ہوم',
+  Experience: 'تجربہ',
+  'Selected work': 'منتخب کام',
+  'See the work': 'کام دیکھیں',
+  Pages: 'صفحات',
+  Elsewhere: 'دوسری جگہوں پر',
   'Skip to content': 'مواد پر جائیں',
   About: 'تعارف',
   Skills: 'مہارتیں',
@@ -28,7 +34,6 @@ export const ur = {
   Main: 'مرکزی مینو',
   Mobile: 'موبائل مینو',
   Footer: 'فوٹر',
-  'M. Umer — back to top': 'ایم۔ عمر — اوپر جائیں',
   '(opens in a new tab)': '(نئے ٹیب میں کھلتا ہے)',
   'Thanks for scrolling this far. The best way to reach me is email.': 'یہاں تک پہنچنے کا شکریہ۔ مجھ تک پہنچنے کا بہترین طریقہ ای میل ہے۔',
   Email: 'ای میل',
@@ -37,7 +42,6 @@ export const ur = {
   'Muhammad Umer Rizwan': 'محمد عمر رضوان',
 
   // ── hero
-  'Student portfolio': 'طالب علم کا پورٹ فولیو',
   'BSCS · GU TECH': 'بی ایس سی ایس · GU TECH',
   'Karachi, Pakistan': 'کراچی، پاکستان',
   'Open to internships': 'انٹرن شپ کے لیے دستیاب',
@@ -47,7 +51,6 @@ export const ur = {
   'from the': 'بنیاد',
   'ground up.': 'سے شروع۔',
   'Computer science student building strong foundations — from C and C++ to Python, and now the web.': 'کمپیوٹر سائنس میں زیرِ تعلیم، مضبوط بنیادیں بناتے ہوئے — C اور C++ سے Python تک، اور اب ویب۔',
-  'View projects': 'پراجیکٹس دیکھیں',
   'Get in touch': 'رابطہ کریں',
   'Currently exploring': 'فی الحال تلاش میں',
   'full-stack development': 'فُل اسٹیک ڈویلپمنٹ',
@@ -55,18 +58,11 @@ export const ur = {
   'AI agents': 'اے آئی ایجنٹس',
   '3D modelling': 'تھری ڈی ماڈلنگ',
   Scroll: 'نیچے جائیں',
-  'Procedural foundations · Matric': 'پروسیجرل بنیادیں · میٹرک',
-  'Classes & databases · Intermediate': 'کلاسز اور ڈیٹا بیس · انٹرمیڈیٹ',
   'Independent study': 'خود مطالعہ',
   'Learning now': 'فی الحال سیکھنے کا مرحلہ',
   'Object-oriented programming': 'آبجیکٹ اورینٹڈ پروگرامنگ',
   'Data structures': 'ڈیٹا اسٹرکچرز',
   Algorithms: 'الگورتھمز',
-  'HTML — learning': 'HTML — سیکھنے کا مرحلہ',
-  'CSS — learning': 'CSS — سیکھنے کا مرحلہ',
-  'JavaScript — learning': 'JavaScript — سیکھنے کا مرحلہ',
-  'Clean code': 'صاف کوڈ',
-  'Problem solving': 'مسائل کا حل',
 
   // ── introduction video
   '(Video)': '(ویڈیو)',
@@ -98,7 +94,6 @@ export const ur = {
     'آنے والوں کے لیے ایک بات: میرا سفر ابھی شروع ہوا ہے۔ اگر آپ کے پاس انٹرن شپ یا سیکھنے پر مبنی کوئی پراجیکٹ ہے تو رابطہ کر کے مجھے خوشی ہو گی۔',
 
   // ── skills
-  'Skills & learning': 'مہارتیں اور سیکھنا',
   'Foundations first.': 'پہلے بنیادیں۔',
   'The web,': 'ویب،',
   'next.': 'اس کے بعد۔',
@@ -106,11 +101,8 @@ export const ur = {
   Learning: 'سیکھنا',
   Programming: 'پروگرامنگ',
   'Coursework and independent study.': 'کورس ورک اور خود مطالعہ۔',
-  'Core computer science': 'بنیادی کمپیوٹر سائنس',
   'How I structure and reason about software.': 'سافٹ ویئر کی ساخت اور اس پر سوچنے کا طریقہ۔',
   'Memory basics': 'میموری کی بنیادیں',
-  Workflow: 'طریقۂ کار',
-  'Habits across assignments and personal work.': 'اسائنمنٹس اور ذاتی کام میں اپنائی گئی عادات۔',
   'Problem decomposition': 'مسئلے کی تقسیم',
   'Modular design': 'ماڈیولر ڈیزائن',
   Debugging: 'ڈیبگنگ',
@@ -137,8 +129,8 @@ export const ur = {
   'C++, object-oriented programming and relational database systems. EduTrack grew out of this stage.': 'C++، آبجیکٹ اورینٹڈ پروگرامنگ اور ریلیشنل ڈیٹا بیس سسٹمز۔ EduTrack اسی مرحلے سے نکلا۔',
   'Python and algorithms': 'Python اور الگورتھمز',
   'Self-taught': 'خود سیکھا ہوا',
-  'Python on my own, plus studies of path-finding (BFS, Dijkstra, A*) and memory allocation that became the interactive demos on this page.':
-    'Python خود سیکھی، اور راستہ تلاش کرنے (BFS, Dijkstra, A*) اور میموری ایلوکیشن کا مطالعہ کیا، جو اس صفحے کے انٹرایکٹو ڈیمو بنے۔',
+  'Python on my own, plus studies of path-finding (BFS, Dijkstra, A*) and memory allocation that became the interactive demos in two case studies.':
+    'Python خود سیکھی، اور راستہ تلاش کرنے (BFS, Dijkstra, A*) اور میموری ایلوکیشن کا مطالعہ کیا، جو دو کیس اسٹڈیز کے انٹرایکٹو ڈیمو بنے۔',
   Now: 'اب',
   'The web': 'ویب',
   'Learning by building': 'بنا کر سیکھنا',
@@ -157,31 +149,19 @@ export const ur = {
   Automation: 'آٹومیشن',
 
   // ── projects (cards and labels; the write-ups stay in English)
-  'Selected projects': 'منتخب پراجیکٹس',
   through: 'بنانے',
   'building.': 'کے ذریعے۔',
-  'Coursework and project concepts that explore programming, algorithms, and software structure. Two of them can be tried right here.':
-    'کورس ورک اور پراجیکٹ کے تصورات جو پروگرامنگ، الگورتھمز اور سافٹ ویئر کی ساخت کو کھوجتے ہیں۔ ان میں سے دو یہیں آزمائے جا سکتے ہیں۔',
   'Working study project': 'کام کرنے والا مطالعاتی پراجیکٹ',
   Problem: 'مسئلہ',
-  Implementation: 'عملدرآمد',
-  Outcome: 'نتیجہ',
   'Case study': 'کیس اسٹڈی',
-  'Source code': 'سورس کوڈ',
-  'Live demo not published': 'لائیو ڈیمو شائع نہیں',
-  'More work': 'مزید کام',
-  'Browser apps and a full-stack project. Demos open in a new tab and keep their data in your browser.': 'براؤزر ایپس اور ایک فُل اسٹیک پراجیکٹ۔ ڈیمو نئے ٹیب میں کھلتے ہیں اور ڈیٹا آپ کے براؤزر میں رہتا ہے۔',
   All: 'سب',
-  Details: 'تفصیلات',
   'Live site': 'لائیو سائٹ',
-  'Open demo': 'ڈیمو کھولیں',
 
   // ── approach
   'How I work': 'میرا طریقۂ کار',
   'Small steps,': 'چھوٹے قدم،',
   steady: 'مستقل',
   'progress.': 'پیش رفت۔',
-  'Every project above followed the same loop. It is simple on purpose — it keeps the work honest and the code understandable.': 'اوپر کا ہر پراجیکٹ اسی چکر پر چلا۔ یہ جان بوجھ کر سادہ ہے — اس سے کام ایماندار اور کوڈ قابلِ فہم رہتا ہے۔',
   'Understand the problem': 'مسئلہ سمجھنا',
   'Clarify the goal, the constraints, and the people the solution serves before writing code.': 'کوڈ لکھنے سے پہلے مقصد، پابندیوں اور ان لوگوں کو واضح کرنا جن کے لیے حل بنایا جا رہا ہے۔',
   'Design and build': 'ڈیزائن اور تعمیر',
@@ -202,7 +182,6 @@ export const ur = {
   'I value clear communication and taking responsibility.': 'واضح بات چیت اور ذمہ داری لینا میرے نزدیک اہم ہے۔',
 
   // ── education and recognition
-  'Education & recognition': 'تعلیم اور اعتراف',
   with: 'مقصد',
   'purpose.': 'کے ساتھ۔',
   Expected: 'متوقع',
@@ -217,8 +196,6 @@ export const ur = {
   'Urdu · English': 'اردو · انگریزی',
   'Native · Fluent': 'مادری · رواں',
   'Comfortable communicating and collaborating in both.': 'دونوں میں بات چیت اور مل کر کام کرنا آسان ہے۔',
-  Résumé: 'سی وی',
-  "A one-page CV, made from this site's content, ready to send with an application.": 'ایک صفحے کا سی وی، جو اس سائٹ کے مواد سے بنا ہے اور درخواست کے ساتھ بھیجنے کے لیے تیار ہے۔',
   'Download CV (PDF)': 'سی وی ڈاؤن لوڈ کریں (PDF)',
   'Print this page': 'یہ صفحہ پرنٹ کریں',
 
@@ -232,7 +209,6 @@ export const ur = {
   Updated: 'آخری تازہ کاری',
 
   // ── online
-  '(Online)': '(آن لائن)',
   'Code and profiles': 'کوڈ اور پروفائلز',
   'Find my work': 'میرا کام دیکھیں',
   'on GitHub.': 'گٹ ہب پر۔',

@@ -80,7 +80,7 @@ describe('on the home page', () => {
     const closed = swap(page, 'availability', availabilityBadge({ open: false, text: '' }));
     expect(closed).toContain('Not taking internships right now');
     expect(closed).not.toContain('>Open to internships<');
-    expect(closed).toContain('id="contact"');
+    expect(closed).toContain('site-footer');
     expect(swap(closed, 'availability', availabilityBadge({ open: false, text: '' }))).toBe(closed);
   });
   it('a document read from the Firestore REST API (a real boolean) is understood', () => {

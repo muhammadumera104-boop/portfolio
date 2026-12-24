@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { cleanCertificates, cleanAchievements, validDate, formatDate } from '../src/shared/credentials.js';
 import { certificatesSection } from '../src/render/sections/certificates.js';
-import { render } from '../src/render/index.js';
+import { renderSite } from '../src/render/index.js';
 import { certificates, achievements } from '../src/data/content.js';
 
 const cert = { title: 'Sample Course', issuer: 'Sample Academy', date: '2025-03', url: 'https://example.org/verify/1' };
@@ -83,9 +83,9 @@ describe('certificatesSection', () => {
   });
 });
 
-describe('home page', () => {
+describe('the pages of the site', () => {
   it('has no certificates section while the lists are empty, and every other section is still there', () => {
-    const page = render();
+    const page = renderSite();
     if (cleanCertificates(certificates).length + cleanAchievements(achievements).length === 0) expect(page).not.toContain('id="certificates"');
     for (const id of ['about', 'skills', 'journey', 'projects', 'education', 'contact']) expect(page).toContain(`id="${id}"`);
   });

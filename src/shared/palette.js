@@ -7,19 +7,20 @@ const GROUP_ORDER = { Section: 0, Project: 1, Post: 2 };
 
 /** Words people might type for a section, besides its name. */
 const SECTION_WORDS = {
-  '#about': 'who me bio terminal console',
-  '#skills': 'languages tools c python c++ javascript',
-  '#journey': 'learning path timeline steps',
-  '#projects': 'work case studies portfolio',
-  '#education': 'school college university gu tech degree matric intermediate',
-  '#contact': 'email message hire write reach',
+  '/about/': 'who me bio story terminal console umer lakhani',
+  '/skills/': 'languages tools c python c++ javascript technologies',
+  '/journey/': 'learning path timeline steps now',
+  '/projects/': 'work case studies portfolio gallery',
+  '/experience/': 'education school college university gu tech degree matric intermediate cv resume',
+  '/contact/': 'email message hire write reach internship',
   '/blog/': 'posts articles writing notes',
 };
 
-/** Sections that may be missing on the home page (the owner can hide "Now"); `id` lets the palette check the page. */
+/** Extra places; `id` lets the palette leave out a section that is missing from its page (the owner can hide "Now"). */
 const EXTRA_SECTIONS = [
-  { title: 'Now', hint: 'What I am building and learning this month', url: '/#now', id: 'now', words: 'current month building learning' },
-  { title: 'Introduction video', hint: 'Meet Umer in two minutes', url: '/#intro', id: 'intro', words: 'video intro meet transcript' },
+  { title: 'Home', hint: 'Start page', url: '/', words: 'start main index' },
+  { title: 'Now', hint: 'What I am building and learning this month', url: '/journey/#now', id: 'now', words: 'current month building learning' },
+  { title: 'Introduction video', hint: 'Meet Umer in two minutes', url: '/about/#intro', id: 'intro', words: 'video intro meet transcript' },
   { title: 'GitHub and LinkedIn', hint: 'Find my work online', url: '/#online', id: 'online', words: 'github linkedin code repositories social' },
 ];
 

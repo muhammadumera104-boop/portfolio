@@ -38,8 +38,9 @@ export function initPalette() {
 
   /** Sections that exist on this page (the owner can hide "Now"), projects that ship with the site. */
   const baseItems = () => {
-    const onHome = location.pathname === '/' || location.pathname === '/index.html';
-    const sections = sectionItems().filter((item) => !item.id || !onHome || document.getElementById(item.id));
+    // A section on the page being shown is listed only if it is really there.
+    const here = (url) => new URL(url, location.origin).pathname === location.pathname;
+    const sections = sectionItems().filter((item) => !item.id || !here(item.url) || document.getElementById(item.id));
     return [...sections, ...builtInProjectItems()];
   };
 

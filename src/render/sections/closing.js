@@ -66,29 +66,29 @@ export const educationSection = () => `
 </section>`;
 
 export const contactSection = () => `
-<section class="contact" id="contact" aria-labelledby="contact-title">
+<section class="section contact" id="contact" aria-labelledby="contact-title">
   <div class="container contact__grid">
     <div class="contact__lead">
-      <p class="label section-head__label"><span class="section-head__index">(06)</span> Contact</p>
-      <h2 class="contact__title" id="contact-title" data-lines><span class="line"><span class="line__inner">Let’s</span></span><span class="line"><span class="line__inner">talk.</span></span></h2>
-      <p class="contact__intro">${esc(contact.intro)}</p>
+      <p class="eyebrow"><span class="eyebrow__index">(Write)</span> Contact</p>
+      <h2 class="contact__title" id="contact-title">The fastest way is <em>email.</em></h2>
       <a class="contact__email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
-      <ul class="contact__social">${list(links, (l) => `<li>${external(l.href, `${esc(l.label)} ${arrow('ne')}`, 'link-arrow')}</li>`)}</ul>
+      <ul class="contact__social">${list(links, (l) => `<li>${external(l.href, `${esc(l.label)} ${arrow('ne')}`, 'link-arrow')}</li>`)}<li><a class="link-arrow" href="${cv.path}" download="${cv.file}">CV (PDF) ${arrow('down')}</a></li></ul>
       <div class="contact__audiences">
         ${list(contact.audiences, (a) => `<div><h3 class="label">${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`)}
       </div>
+      <p class="contact__where label">${esc(profile.location)} · PKT (UTC+5)</p>
     </div>
     <form class="contact-form" data-contact-form novalidate>
       <h3 class="contact-form__title">Write a message</h3>
       <p class="contact-form__note">Your message goes straight to my inbox and I reply by email. If sending fails, the form falls back to opening your email app.</p>
       <div class="field">
         <label for="c-name">Your name</label>
-        <input id="c-name" name="name" autocomplete="name" minlength="2" maxlength="80" required>
+        <input id="c-name" name="name" autocomplete="name" minlength="2" maxlength="80" required aria-describedby="c-name-err">
         <p class="field__error" id="c-name-err"></p>
       </div>
       <div class="field">
         <label for="c-email">Email address</label>
-        <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" required>
+        <input id="c-email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="c-email-err">
         <p class="field__error" id="c-email-err"></p>
       </div>
       <div class="field field--trap" aria-hidden="true">
@@ -97,29 +97,33 @@ export const contactSection = () => `
       </div>
       <div class="field">
         <label for="c-message">Message</label>
-        <textarea id="c-message" name="message" rows="5" minlength="10" maxlength="4000" required></textarea>
+        <textarea id="c-message" name="message" rows="6" minlength="10" maxlength="4000" required aria-describedby="c-message-err"></textarea>
         <p class="field__error" id="c-message-err"></p>
       </div>
-      <button class="btn btn--ink" type="submit">Send message ${arrow('ne')}</button>
+      <button class="btn btn--ink" type="submit">Send message <span class="btn__disc">${arrow('ne')}</span></button>
       <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>`;
 
-export const footer = (base = '') => `
+export const footer = () => `
 <footer class="site-footer inverse">
   <div class="container site-footer__grid">
-    <p class="site-footer__statement">Thanks for scrolling this far. The best way to reach me is email.</p>
-    <nav aria-label="Footer"><ul class="site-footer__list">${list(nav, (n) => `<li><a href="${n.href.startsWith('#') ? base + n.href : n.href}">${esc(n.label)}</a></li>`)}</ul></nav>
-    <ul class="site-footer__list">
-      <li><a href="mailto:${esc(profile.email)}">Email</a></li>
-      <li><a href="${cv.path}" download="${cv.file}">CV (PDF)</a></li>
+    <div class="site-footer__lead">
+      <p class="site-footer__statement">Thanks for scrolling this far. The best way to reach me is email.</p>
+      <a class="site-footer__email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+    </div>
+    <nav aria-label="Footer"><p class="label">Pages</p><ul class="site-footer__list"><li><a href="/">Home</a></li>${list(nav, (n) => `<li><a href="${esc(n.href)}">${esc(n.label)}</a></li>`)}</ul></nav>
+    <div><p class="label">Elsewhere</p><ul class="site-footer__list">
       ${list(links, (l) => `<li>${external(l.href, esc(l.label))}</li>`)}
-    </ul>
+      <li><a href="${cv.path}" download="${cv.file}">CV (PDF)</a></li>
+      <li><a href="/rss.xml">RSS feed</a></li>
+    </ul></div>
     <div class="site-footer__meta">
       <p>© <span data-year>2026</span> ${esc(profile.name)}</p>
       <p>${esc(profile.location)}</p>
-      <a class="link-arrow" href="${base}#home">Back to top ${arrow('up')}</a>    </div>
+      <a class="link-arrow" href="#main">Back to top ${arrow('up')}</a>
+    </div>
   </div>
-  <p class="site-footer__wordmark" aria-hidden="true">M<span>.</span>Umer</p>
+  <p class="site-footer__wordmark" aria-hidden="true">Umer Rizwan</p>
 </footer>`;

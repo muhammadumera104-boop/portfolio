@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { cleanTestimonials, safeHttpsUrl } from '../src/shared/testimonials.js';
 import { testimonialsSection } from '../src/render/sections/testimonials.js';
-import { render } from '../src/render/index.js';
+import { renderSite } from '../src/render/index.js';
 import { testimonials } from '../src/data/content.js';
 
 const good = {
@@ -82,9 +82,9 @@ describe('testimonialsSection', () => {
   });
 });
 
-describe('home page', () => {
+describe('the pages of the site', () => {
   it('has no testimonials section while the list is empty, and still renders every other section', () => {
-    const page = render();
+    const page = renderSite();
     if (cleanTestimonials(testimonials).length === 0) expect(page).not.toContain('id="testimonials"');
     for (const id of ['about', 'skills', 'journey', 'projects', 'education', 'contact']) expect(page).toContain(`id="${id}"`);
   });

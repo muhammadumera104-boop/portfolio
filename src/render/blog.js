@@ -140,6 +140,34 @@ export const relatedHtml = (related) =>
   </section>`
     : '';
 
+const slugify = (text) =>
+  text.toLowerCase().replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
+
+/**
+ * Gives every <h2> in a post an id (keeping one it already has) and returns a table of contents for posts with three or
+ * more sections. Works on sanitised HTML only; the ids are made of [a-z0-9-], so nothing new can be injected.
+ */
+export function withContents(bodyHtml) {
+  const used = new Set();
+  const items = [];
+  const html = bodyHtml.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/gi, (whole, attrs = '', inner) => {
+    const existing = /\sid="([^"]+)"/.exec(attrs)?.[1];
+    let id = existing || slugify(inner);
+    if (!existing) {
+      let n = 2;
+      const base = id;
+      while (used.has(id)) id = `${base}-${n++}`;
+    }
+    used.add(id);
+    items.push({ id, text: inner.replace(/<[^>]*>/g, '').trim() });
+    return existing ? whole : `<h2${attrs} id="${id}">${inner}</h2>`;
+  });
+  const toc = items.length >= 3
+    ? `<nav class="toc" aria-labelledby="toc-title"><p class="label" id="toc-title">In this post</p><ol>${list(items, (i) => `<li><a href="#${esc(i.id)}">${i.text}</a></li>`)}</ol></nav>`
+    : '';
+  return { html, toc };
+}
+
 /**
  * The post itself. `bodyHtml` must already be sanitised. Comments are added by the browser only,
  * because they live in the database.
@@ -147,6 +175,7 @@ export const relatedHtml = (related) =>
 export function articleHtml(post, { url, bodyHtml, related = [], views = null }) {
   const minutes = post.readingTime || readingTime(post.content);
   const cover = post.coverImage ? rootPath(post.coverImage) : '';
+  const body = withContents(bodyHtml);
   return `
   <article class="container article">
     <p class="label"><a href="/blog/">← All posts</a></p>
@@ -155,7 +184,8 @@ export function articleHtml(post, { url, bodyHtml, related = [], views = null })
     ${post.subtitle ? `<p class="article__subtitle">${esc(post.subtitle)}</p>` : ''}
     <p class="label article__meta">${post.category ? `<a href="/blog/?category=${encodeURIComponent(post.category)}">${esc(post.category)}</a> · ` : ''}${esc(post.authorName || 'Muhammad Umer Rizwan')} · ${esc(formatDate(post.createdAt))} · ${minutes} min read${views === null ? '' : ` · <span data-views>${views}</span> views`}</p>
     ${cover ? `<img class="article__cover" src="${esc(optimizeImage(cover, { width: 1200, height: 630 }))}" width="1200" height="630" alt="${esc(`Thumbnail for ${post.title}`)}" fetchpriority="high" decoding="async">` : ''}
-    <div class="prose" data-prose>${bodyHtml}</div>
+    ${body.toc}
+    <div class="prose" data-prose>${body.html}</div>
     ${shareHtml(url, post.title)}
   </article>
   ${videoGuidesHtml(post.videos)}
