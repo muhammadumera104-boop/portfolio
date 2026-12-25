@@ -25,7 +25,7 @@ const hero = () => `
       <span class="sr-only">${esc(profile.name)}, also known as ${esc(profile.alsoKnownAs)}: computer science student and developer in Karachi</span>
       <span class="mega" aria-hidden="true">
         <span class="mega__row"><span class="line"><span class="line__inner" data-hero-line>Muhammad</span></span><span class="line"><span class="line__inner" data-hero-line>Umer</span></span></span>
-        <span class="mega__row mega__row--2"><span class="line"><span class="line__inner" data-hero-line>Rizwan</span></span><span class="mega__aka label" data-hero-fade>Also known as<br>${esc(profile.alsoKnownAs)}</span></span>
+        <span class="mega__row mega__row--2"><span class="line"><span class="line__inner" data-hero-line>Rizwan</span></span><span class="mega__aka label" data-hero-fade>Also known as<br> ${esc(profile.alsoKnownAs)}</span></span>
       </span>
     </h1>
 

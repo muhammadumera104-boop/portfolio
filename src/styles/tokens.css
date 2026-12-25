@@ -5,19 +5,26 @@
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  /* Palette: paper, ink, greys and one signal colour */
-  --paper: #ebeae6;
-  --paper-2: #e2e1dc;
-  --paper-3: #d6d5cf;
-  --ink: #0b0b0a;
-  --ink-2: #141413;
-  --ink-3: #1d1d1b;
-  --stone: #5f5e59;        /* muted text on paper, 5.6:1 */
-  --stone-dark: #9a9993;   /* muted text on ink, 7.0:1 */
-  --rule-light: #cfcec8;
-  --rule-dark: #2a2a27;
-  --signal: #ff4f1a;       /* the one accent: status dots, the "now" marker, focus */
-  --signal-ink: #b3330a;   /* the accent as small text on paper, 5.3:1 */
+  /* Palette: warm cream paper, deep midnight ink, coral as the lead accent and a few deep tones for colour bands.
+     Contrast (WCAG): ink on paper 15.9:1, stone on paper 6.1:1, coral-ink on paper 4.9:1, cream on midnight 15.2:1. */
+  --paper: #f5f0e6;
+  --paper-2: #ede6d8;
+  --paper-3: #e3dac8;
+  --ink: #101a2c;          /* midnight: text, buttons, dark bands */
+  --ink-2: #17233a;
+  --ink-3: #1f2d48;
+  --stone: #5b5f6b;        /* muted text on paper */
+  --stone-dark: #a3afc4;   /* muted text on midnight */
+  --rule-light: #ddd3c1;
+  --rule-dark: #2a3854;
+  --signal: #ff5a36;       /* coral: status, highlights, the words in colour inside headings */
+  --signal-ink: #c2381a;   /* coral as small text on paper */
+  --coral-soft: #ffe1d6;
+  --sea: #1f6f6a;          /* deep teal, second accent: "practiced" level and tags */
+  --sea-soft: #d5ebe6;
+  --plum: #3b1f4f;
+  --forest: #123a32;
+  --cocoa: #3d2018;
 
   /* Semantic colours (light theme) */
   --bg: var(--paper);
@@ -25,18 +32,22 @@
   --bg-sunk: var(--paper-3);
   --fg: var(--ink);
   --fg-muted: var(--stone);
-  --fg-faint: #8d8c86;
+  --fg-faint: #9a9488;
   --rule: var(--rule-light);
   --accent: var(--signal);
   --accent-text: var(--signal-ink);
-  --on-accent: var(--ink);
+  --accent-display: #e8441f; /* coral for large display words on paper (large-text contrast 3.9:1) */
+  --on-accent: #fff;
+  --accent-2: var(--sea);
+  --accent-2-soft: var(--sea-soft);
 
   /* Inverted chapters (the dark bands between paper sections, and the footer) */
   --inv-bg: var(--ink);
   --inv-bg-raised: var(--ink-2);
-  --inv-fg: #f1f0ec;
+  --inv-fg: #f5f0e6;
   --inv-fg-muted: var(--stone-dark);
   --inv-rule: var(--rule-dark);
+  --inv-accent-display: #ff7d5c;
 
   /* Kept for the interactive figures */
   --slab-top: #f6f5f1;
@@ -93,7 +104,7 @@
   --radius-m: 14px;
   --radius-l: 28px;
   --radius-pill: 999px;
-  --shadow: 0 1px 2px rgb(11 11 10 / 0.05), 0 18px 40px -26px rgb(11 11 10 / 0.35);
+  --shadow: 0 1px 2px rgb(16 26 44 / 0.06), 0 18px 40px -26px rgb(16 26 44 / 0.4);
 
   /* Motion (mirrored in src/scripts/motion.js) */
   --dur-fast: 180ms;
@@ -106,23 +117,27 @@
   color-scheme: light;
 }
 
-/* Dark theme: ink pages, the inverted bands go one step deeper. */
+/* Dark theme: midnight pages; the inverted bands become cream. */
 :root[data-theme='dark'] {
-  --bg: #0b0b0a;
-  --bg-raised: #151514;
-  --bg-sunk: #1c1c1a;
-  --fg: #eeede8;
+  --bg: #0b1220;
+  --bg-raised: #121c2f;
+  --bg-sunk: #18243b;
+  --fg: #f2ede3;
   --fg-muted: var(--stone-dark);
-  --fg-faint: #6c6b66;
-  --rule: #262624;
-  --accent-text: #ff7a4d;
-  --on-accent: var(--ink);
+  --fg-faint: #6f7b91;
+  --rule: #243150;
+  --accent-text: #ff8a6b;
+  --accent-display: #ff7d5c;
+  --on-accent: #fff;
+  --accent-2: #5cc4b8;
+  --accent-2-soft: #123a36;
 
-  --inv-bg: #ebeae6;
-  --inv-bg-raised: #e2e1dc;
-  --inv-fg: #0b0b0a;
-  --inv-fg-muted: #5f5e59;
-  --inv-rule: #cfcec8;
+  --inv-bg: #f5f0e6;
+  --inv-bg-raised: #ede6d8;
+  --inv-fg: #101a2c;
+  --inv-fg-muted: #5b5f6b;
+  --inv-rule: #ddd3c1;
+  --inv-accent-display: #e8441f;
 
   --slab-top: #2a2a27;
   --slab-left: #1f1f1d;
