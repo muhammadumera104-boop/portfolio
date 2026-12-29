@@ -9,7 +9,7 @@ import { nowSlot } from '../sections/now.js';
 import { certificatesSection } from '../sections/certificates.js';
 import { testimonialsSection } from '../sections/testimonials.js';
 import { contactSection, timelineRows, recognitionItems } from '../sections/closing.js';
-import { projectPath } from '../../shared/seo.js';
+import { projectPath, rootPath } from '../../shared/seo.js';
 import { pageHero, sectionHead, portrait, ctaBand, listedProjects, projectGrid, eyebrow, showcaseHtml, featuredProjectSlides } from './parts.js';
 
 // ── About ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -174,6 +174,27 @@ const nameMarquee = (items) => {
   return `<div class="name-marquee" aria-hidden="true" data-marquee><div class="name-marquee__track">${names}${names}</div></div>`;
 };
 
+/** Every project as a strip of its cover; the strip under the pointer opens wide (scripts/reel-fx.js). */
+const accordionHtml = (items) => `
+<section class="section glance" aria-labelledby="glance-title">
+  <div class="container">
+    ${sectionHead({ index: '00', label: 'At a glance', id: 'glance-title', lines: ['Every project,', '<em>one strip each.</em>'] })}
+    <div class="accordion" data-accordion>
+      ${list(items, (p, i) => `
+      <a class="accordion__item${i === 0 ? ' is-open' : ''}" href="${esc(projectPath(p.slug))}">
+        ${p.imageUrl ? `<img src="${esc(rootPath(p.imageUrl))}" alt="" width="1600" height="1000" loading="lazy" decoding="async">` : ''}
+        <span class="accordion__num label">${String(i + 1).padStart(2, '0')}</span>
+        <span class="accordion__side" aria-hidden="true">${esc(p.title.split(' — ')[0])}</span>
+        <span class="accordion__body">
+          <span class="label">${esc(p.kind || p.category || '')}</span>
+          <span class="accordion__title">${esc(p.title.split(' — ')[0])}</span>
+          <span class="accordion__go">Open the case study ${arrow('ne')}</span>
+        </span>
+      </a>`)}
+    </div>
+  </div>
+</section>`;
+
 /** Four plain numbers that count up when they come into view. */
 const workStats = (items) => {
   const tech = new Set(items.flatMap((p) => p.techStack || []).map((t) => t.toLowerCase()));
@@ -198,6 +219,7 @@ ${pageHero({
 })}
 ${nameMarquee(items)}
 ${workStats(items)}
+${accordionHtml(items)}
 <section class="section featured-work" aria-labelledby="featured-title">
   <div class="container">
     ${sectionHead({ index: '01', label: 'Featured', id: 'featured-title', lines: ['Four to', '<em>start with.</em>'], lead: 'Keep scrolling: the window changes project. Each one opens its case study, live site and source.' })}

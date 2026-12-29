@@ -1,3 +1,4 @@
+import { initReelFx } from './reel-fx.js';
 import { initPageFx } from './page-fx.js';
 // Four signature effects, all in black and white:
 //  - liquid glass: the header pills catch a soft highlight that follows the pointer;
@@ -262,5 +263,6 @@ export const initEffects = () => {
   showcase();
   portalTilt();
   initPageFx();
+  initReelFx();
   particleText();
 };
