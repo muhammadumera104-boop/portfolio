@@ -71,7 +71,7 @@ export const caseStudyRecords = () =>
  * Older or unfinished work that keeps its own page (old links and posts point there) but is not listed with the
  * finished projects.
  */
-export const UNLISTED = new Set(['calculator', 'gu-tech-attendance', 'taskflow', 'mindbridge', 'edutrack', 'allocator']);
+export const UNLISTED = new Set(['calculator', 'gu-tech-attendance', 'taskflow', 'mindbridge', 'edutrack', 'allocator', 'clothing-shop-erp']);
 
 /** Finished projects only, in the order they are shown. */
 export const listedProjects = (items = allBuiltInProjects()) => {
@@ -148,7 +148,7 @@ const hostOf = (url) => {
 };
 
 /** The four projects shown first, in the order a visitor should meet them. */
-const FEATURED = ['clothing-shop-erp', 'gu-tech-lms', 'souqly', 'siteforge'];
+const FEATURED = ['erp-multi-tenant', 'gu-tech-lms', 'souqly', 'siteforge'];
 
 /** Featured projects as showcase slides. */
 export const featuredProjectSlides = () =>
