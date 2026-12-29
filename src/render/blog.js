@@ -101,13 +101,22 @@ export const postSlides = (posts) =>
     };
   });
 
+/** Two tapes of topics crossing each other, in opposite directions. */
+const topicTape = (posts) => {
+  const words = [...new Set(posts.flatMap((p) => [p.category, ...(p.tags || [])]).filter(Boolean))];
+  if (!words.length) return '';
+  const run = words.map((w) => `<span>${esc(w)}</span>`).join('<i>/</i>');
+  return `<div class="topic-tape" aria-hidden="true"><div class="topic-tape__band"><div class="topic-tape__run">${run}<i>/</i>${run}<i>/</i></div></div><div class="topic-tape__band topic-tape__band--back"><div class="topic-tape__run">${run}<i>/</i>${run}<i>/</i></div></div></div>`;
+};
+
 /** The blog list page body. `posts` is every published post, newest first. */
 export const blogPageHtml = (posts) => `
 <section class="page-head container">
   <p class="label"><span class="section-head__index">(Blog)</span> Writing</p>
-  <h1 class="page-head__title">Notes from <em>learning</em> in public.</h1>
+  <h1 class="page-head__title" data-decode>Notes from <em>learning</em> in public.</h1>
   <p class="page-head__lead">What I learned building each project, with screenshots from the real thing and video guides to go deeper. <a class="link-arrow" href="/rss.xml">Follow with RSS</a></p>
 </section>
+${topicTape(posts)}
 ${posts.length > 1 ? showcaseHtml(postSlides(posts), { label: 'Latest posts' }) : ''}
 <section class="container blog">
   <div class="blog-tools">

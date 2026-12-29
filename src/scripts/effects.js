@@ -1,3 +1,4 @@
+import { initPageFx } from './page-fx.js';
 // Four signature effects, all in black and white:
 //  - liquid glass: the header pills catch a soft highlight that follows the pointer;
 //  - flashlight: on the dark statement, the pointer is a torch that reveals the code underneath;
@@ -260,5 +261,6 @@ export const initEffects = () => {
   flashlight();
   showcase();
   portalTilt();
+  initPageFx();
   particleText();
 };

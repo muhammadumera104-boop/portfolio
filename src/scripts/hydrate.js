@@ -3,10 +3,10 @@
 // no Firebase, no documents, or no network just means the visitor sees the built-in content.
 import { listProjects, listSkills, listExperiences } from '../firebase/api.js';
 import { firebaseReady } from '../firebase/app.js';
-import { projects as builtIn, webProjects, now as builtInNow, availability as builtInAvailability } from '../data/content.js';
+import { projects as builtIn, webProjects, withBuiltInProjectDefaults, now as builtInNow, availability as builtInAvailability } from '../data/content.js';
 import { skillRows } from '../render/sections/about.js';
 import { moreProjectsInner } from '../render/sections/projects.js';
-import { caseStudyRecords, projectGrid } from '../render/pages/parts.js';
+import { caseStudyRecords, projectGrid, listedProjects } from '../render/pages/parts.js';
 import { timelineRows, recognitionItems } from '../render/sections/closing.js';
 import { nowHtml } from '../render/sections/now.js';
 import { availabilityHtml } from '../render/sections/availability.js';
@@ -24,7 +24,7 @@ function renderMore(extra) {
   // The projects page: the case studies first, then the live list, with the visitor's filter re-applied.
   const grid = $('[data-project-grid]');
   if (grid && extra.length) {
-    const items = [...caseStudyRecords(), ...extra.map((p) => ({ ...p, category: p.category || 'Web' }))];
+    const items = listedProjects([...caseStudyRecords(), ...extra.map((p) => ({ ...p, category: p.category || 'Web' }))]);
     grid.innerHTML = projectGrid(items, { reveal: false });
     grid.closest('[data-gallery]')?.dispatchEvent(new Event('gallery:update'));
   }
@@ -38,7 +38,7 @@ export async function hydrate() {
     const known = new Set(builtIn.map((b) => b.id));
     // The three case studies are written in src/data/content.js and are not overwritten from the database.
     // Projects added to the code after the database was filled (not in Firestore yet) are kept, so they do not vanish.
-    const live = projects.value.filter((p) => !known.has(p.slug));
+    const live = projects.value.filter((p) => !known.has(p.slug)).map(withBuiltInProjectDefaults);
     const have = new Set(projects.value.map((p) => p.slug));
     const codeOnly = webProjects.filter((p) => !have.has(p.slug));
     renderMore([...live, ...codeOnly].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0)));

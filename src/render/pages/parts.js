@@ -59,7 +59,7 @@ export const caseStudyRecords = () =>
     status: p.status,
     summary: p.summary,
     techStack: p.tech,
-    imageUrl: p.screenshots?.[0]?.url || '',
+    imageUrl: p.cover || p.screenshots?.[0]?.url || '',
     imageAlt: p.screenshots?.[0]?.alt || '',
     liveUrl: p.demo || '',
     githubUrl: p.repo || '',
@@ -67,6 +67,19 @@ export const caseStudyRecords = () =>
   }));
 
 /** Every project the site ships with, in display order: the case studies first, then the web work. */
+/**
+ * Older or unfinished work that keeps its own page (old links and posts point there) but is not listed with the
+ * finished projects.
+ */
+export const UNLISTED = new Set(['calculator', 'gu-tech-attendance', 'taskflow', 'mindbridge', 'edutrack', 'allocator']);
+
+/** Finished projects only, in the order they are shown. */
+export const listedProjects = (items = allBuiltInProjects()) => {
+  const studies = new Set(caseStudies.map((c) => c.id));
+  // The live builds first, then the study projects; the sort keeps each group's own order.
+  return items.filter((p) => !UNLISTED.has(p.slug)).sort((a, b) => Number(studies.has(a.slug)) - Number(studies.has(b.slug)));
+};
+
 export const allBuiltInProjects = () => [...caseStudyRecords(), ...[...webProjects].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))];
 
 const isLocal = (href) => href && !/^https?:\/\//i.test(href);
@@ -135,7 +148,7 @@ const hostOf = (url) => {
 };
 
 /** The four projects shown first, in the order a visitor should meet them. */
-const FEATURED = ['gu-tech-lms', 'souqly', 'siteforge', 'algovisualizer'];
+const FEATURED = ['clothing-shop-erp', 'gu-tech-lms', 'souqly', 'siteforge'];
 
 /** Featured projects as showcase slides. */
 export const featuredProjectSlides = () =>
@@ -205,7 +218,7 @@ const drift = (images) => {
 
 /** The home page's way into the work and the writing: one tile each, alive with their own pictures. */
 export const portalTiles = ({ posts = [] } = {}) => {
-  const all = allBuiltInProjects();
+  const all = listedProjects();
   const projectImages = [...new Set(all.map((p) => p.imageUrl).filter(Boolean))].map(rootPath);
   const postImages = [...new Set(posts.map((p) => p.coverImage).filter(Boolean))].map(rootPath);
   const videos = posts.reduce((n, p) => n + (p.videos?.length || 0), 0);

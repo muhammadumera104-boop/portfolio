@@ -10,7 +10,7 @@ import { certificatesSection } from '../sections/certificates.js';
 import { testimonialsSection } from '../sections/testimonials.js';
 import { contactSection, timelineRows, recognitionItems } from '../sections/closing.js';
 import { projectPath } from '../../shared/seo.js';
-import { pageHero, sectionHead, portrait, ctaBand, allBuiltInProjects, projectGrid, eyebrow, showcaseHtml, featuredProjectSlides } from './parts.js';
+import { pageHero, sectionHead, portrait, ctaBand, listedProjects, projectGrid, eyebrow, showcaseHtml, featuredProjectSlides } from './parts.js';
 
 // ── About ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -168,7 +168,25 @@ ${ctaBand({ lines: ['The next step', '<em>is an internship.</em>'], text: 'I am 
 // ── Projects ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** `items` is the full, ordered project list (built-in plus anything added in the dashboard). */
-export const renderProjects = (items = allBuiltInProjects()) => {
+/** Every project's name running across the screen; it leans with the speed of the scroll (scripts/page-fx.js). */
+const nameMarquee = (items) => {
+  const names = list(items, (p) => `<span>${esc(p.title.split(' — ')[0])}</span><i aria-hidden="true">✦</i>`);
+  return `<div class="name-marquee" aria-hidden="true" data-marquee><div class="name-marquee__track">${names}${names}</div></div>`;
+};
+
+/** Four plain numbers that count up when they come into view. */
+const workStats = (items) => {
+  const tech = new Set(items.flatMap((p) => p.techStack || []).map((t) => t.toLowerCase()));
+  const stats = [
+    [items.length, 'finished projects'],
+    [items.filter((p) => /^https?:/.test(p.liveUrl || '')).length, 'live on the web'],
+    [items.filter((p) => p.githubUrl).length, 'with open source'],
+    [tech.size, 'tools and technologies'],
+  ];
+  return `<section class="work-stats container" aria-label="In numbers">${list(stats, ([n, label]) => `<p class="work-stats__item"><b data-count="${n}">${n}</b><span class="label">${esc(label)}</span></p>`)}</section>`;
+};
+
+export const renderProjects = (items = listedProjects()) => {
   const cats = [...new Set(items.map((p) => p.category).filter(Boolean))];
   return `
 ${pageHero({
@@ -178,9 +196,11 @@ ${pageHero({
   lead: 'Full-stack platforms, browser apps and small systems in C, C++ and Python. Each has a case study: the problem, how it is built, what went wrong and how it was tested.',
   meta: `<p class="p-hero__stat label" data-hero-fade><span data-work-count>${items.length}</span> projects · ${cats.length} categories</p>`,
 })}
+${nameMarquee(items)}
+${workStats(items)}
 <section class="section featured-work" aria-labelledby="featured-title">
   <div class="container">
-    ${sectionHead({ index: '01', label: 'Featured', id: 'featured-title', lines: ['Four to', '<em>start with.</em>'], lead: 'Scroll through the window: each one opens its case study, live site and source.' })}
+    ${sectionHead({ index: '01', label: 'Featured', id: 'featured-title', lines: ['Four to', '<em>start with.</em>'], lead: 'Keep scrolling: the window changes project. Each one opens its case study, live site and source.' })}
   </div>
   ${showcaseHtml(featuredProjectSlides(), { label: 'Featured projects' })}
 </section>

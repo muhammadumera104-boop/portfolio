@@ -226,8 +226,8 @@ export function seoPlugin() {
       const seo = isHome ? await collectSeo() : null;
       let out = html.replace('<!--seo-->', () => `<!--seo:start-->${pageHead(name, { projects, seo, key })}<!--seo:end-->`);
       if (key === 'projects/index.html' && out.includes('<!--projects:start-->')) {
-        const { projectGrid } = await load('/src/render/pages/parts.js');
-        out = swap(out, 'projects', projectGrid(projects.map(galleryItem)));
+        const { projectGrid, listedProjects } = await load('/src/render/pages/parts.js');
+        out = swap(out, 'projects', projectGrid(listedProjects(projects.map(galleryItem))));
       }
       if (out.includes('<!--shell-->')) {
         const { shellHtml, notFoundHtml } = await load('/src/render/shell.js');
