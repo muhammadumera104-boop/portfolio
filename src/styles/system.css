@@ -3056,41 +3056,6 @@ em {
   filter: grayscale(1);
 }
 
-/* ── First-visit intro (home) ─────────────────────────────── */
-
-.intro {
-  background: transparent;
-}
-
-.intro__cols span {
-  background: var(--ink);
-}
-
-.intro__mark {
-  color: #f1f0ec;
-  font-family: var(--font-display);
-  font-stretch: 125%;
-  font-weight: 700;
-  letter-spacing: -0.06em;
-  text-transform: uppercase;
-}
-
-.intro__meta,
-.intro__count {
-  color: #9a9993;
-}
-
-.intro__count {
-  position: absolute;
-  right: var(--gutter);
-  bottom: var(--gutter);
-  font-size: 0.8rem;
-}
-
-.intro__count span {
-  display: inline-block;
-}
-
 /* ── Reduced motion: final states, no smoothing ───────────── */
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,11 +1,9 @@
-// Motion system for the content pages. GSAP owns: the first-visit intro, the hero entrance, scroll reveals, the statement
+// Motion system for the content pages. GSAP owns: the hero entrance, scroll reveals, the statement
 // that fills in as you read, the stacking project cards and a few slow parallax layers.
 // CSS owns: hover states, the word cycle and page-to-page transitions (styles/system.css).
 // Rule: the rest state is always visible. If anything here fails, every element is shown as it is in the HTML.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-import { paperBurn, printText } from './paper-burn.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,74 +17,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const ready = () => root.classList.add('motion-ready');
 
-function shouldPlayIntro() {
-  if (!document.querySelector('.hero')) return false; // only the home page gets the intro
-  try {
-    if (sessionStorage.getItem('umer-intro')) return false;
-    sessionStorage.setItem('umer-intro', '1');
-  } catch {
-    return false;
-  }
-  return scrollY < 40 && !location.hash;
-}
-
-function buildIntro() {
-  const el = document.createElement('div');
-  el.className = 'intro';
-  el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `
-    <div class="intro__cols"><span></span><span></span><span></span><span></span></div>
-    <p class="intro__mark"><span>Umer Rizwan</span></p>
-    <p class="intro__meta label"><span>Software, from the ground up</span></p>
-    <p class="intro__count label"><span data-intro-count>00</span></p>`;
-  document.body.append(el);
-  return el;
-}
-
 function heroEntrance() {
-  const intro = shouldPlayIntro() ? buildIntro() : null;
   const tl = gsap.timeline({ defaults: { ease: EASE } });
 
-  if (intro) {
-    const count = intro.querySelector('[data-intro-count]');
-    const counter = { v: 0 };
-    tl.from(intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span'), { yPercent: 110, duration: DUR.slow, stagger: 0.08 })
-      .to(counter, { v: 100, duration: 0.9, ease: 'power2.inOut', onUpdate: () => (count.textContent = String(Math.round(counter.v)).padStart(2, '0')) }, '<')
-      // The sheet, text and all, burns away from the corner to reveal the hero (scripts/paper-burn.js).
-      .add(() => {
-        const cols = intro.querySelector('.intro__cols');
-        const texts = [...intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span')];
-        const paper = getComputedStyle(cols.firstElementChild).backgroundColor;
-        const paint = (ctx, scale, w, h) => {
-          ctx.fillStyle = paper;
-          ctx.fillRect(0, 0, w, h);
-          // A little grain, so it reads as paper rather than a flat panel.
-          const grain = ctx.getImageData(0, 0, w, h);
-          for (let i = 0; i < grain.data.length; i += 4) {
-            const n = (Math.random() - 0.5) * 10;
-            grain.data[i] += n; grain.data[i + 1] += n; grain.data[i + 2] += n;
-          }
-          ctx.putImageData(grain, 0, 0);
-          texts.forEach((el) => printText(ctx, el, scale));
-        };
-        paperBurn(intro, { paint, duration: 2300 }).then(() => intro.remove());
-        requestAnimationFrame(() => {
-          cols.style.visibility = 'hidden';
-          texts.forEach((el) => (el.style.visibility = 'hidden'));
-        });
-      }, '+=0.35')
-      .to({}, { duration: 1.1 });
-
-    // Any interaction skips straight to the hero.
-    const skip = () => {
-      if (tl.time() < tl.labels.hero) tl.seek('hero');
-      intro.remove();
-      ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => removeEventListener(t, skip));
-    };
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((t) => addEventListener(t, skip, { passive: true }));
-  }
-
-  tl.addLabel('hero', intro ? '-=0.55' : 0)
+  tl.addLabel('hero', 0)
     .from('.site-header', { yPercent: -100, autoAlpha: 0, duration: DUR.slow, clearProps: 'transform,opacity,visibility' }, 'hero')
     .from('[data-hero-line]', { yPercent: 110, duration: DUR.long, stagger: 0.09 }, 'hero')
     .from('.hero__portrait img, .p-hero__portrait img', { scale: 1.12, autoAlpha: 0, filter: 'blur(10px)', duration: 1.4, clearProps: 'filter' }, 'hero+=0.1')
@@ -214,7 +148,6 @@ export function initMotion() {
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
   } catch (error) {
     // Never leave content hidden if an animation fails.
-    document.querySelector('.intro')?.remove();
     gsap.set('[data-reveal], [data-hero-line], [data-hero-fade], .line__inner, .site-header', { clearProps: 'all' });
     document.querySelectorAll('[data-fill] .w').forEach((w) => w.style.removeProperty('--f'));
     ready();

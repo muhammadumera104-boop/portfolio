@@ -125,28 +125,6 @@
   pointer-events: none;
 }
 
-/* ── Paper burn: the first-visit intro burns away (scripts/paper-burn.js) ── */
-.burn {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* The intro is a sheet of the site's own paper with the name printed on it, so the burn matches the theme. */
-.intro__cols span {
-  background: var(--bg);
-}
-
-.intro__mark {
-  color: var(--fg);
-}
-
-.intro__meta,
-.intro__count {
-  color: var(--fg-muted);
-}
-
 /* ── Showcase: the featured projects in one browser window ── */
 .showcase__list {
   display: grid;

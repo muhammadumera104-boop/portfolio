@@ -81,7 +81,5 @@ function decodeName() {
 
 export function initFx() {
   if (reduceMotion.matches) return;
-  // On the first visit of a session an intro panel covers the hero for about 2.5s: wait for it, so the visitor sees the effect.
-  const delay = document.querySelector('.intro') ? 2300 : 500;
-  setTimeout(decodeName, delay);
+  setTimeout(decodeName, 500);
 }
