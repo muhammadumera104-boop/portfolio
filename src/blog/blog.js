@@ -7,10 +7,11 @@ import { firebaseReady } from '../firebase/app.js';
 import { builtInPosts, mergeBuiltInPosts } from '../data/posts.js';
 import { filterPosts, paginate, newestFirst } from '../shared/utils.js';
 import { blogJsonLd, jsonLdText, absoluteUrl } from '../shared/seo.js';
-import { blogPageHtml, postCard } from '../render/blog.js';
+import { blogPageHtml, blogListHtml, postCard, blogVideosHtml } from '../render/blog.js';
 import { esc, list } from '../render/util.js';
+import { enhanceVideos } from './videos.js';
 
-const PER_PAGE = 6;
+const PER_PAGE = 10;
 const main = mountShell();
 const prerendered = Boolean(main.querySelector('[data-grid][data-prerendered]'));
 if (!prerendered) main.innerHTML = blogPageHtml([]);
@@ -31,7 +32,7 @@ const params = new URLSearchParams(location.search);
 const state = { q: params.get('q') || '', tag: params.get('tag') || '', category: params.get('category') || '', page: Number(params.get('page')) || 1, posts: [] };
 search.value = state.q;
 
-const skeleton = () => list([1, 2, 3], () => '<div class="post-card post-card--skeleton skeleton" aria-hidden="true"></div>');
+const skeleton = () => list([1, 2, 3], () => '<div class="post-card post-card--row post-card--skeleton skeleton" aria-hidden="true"></div>');
 const message = (title, text) => `<div class="empty"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
 
 function sync() {
@@ -45,9 +46,9 @@ function sync() {
 }
 
 function render() {
-  // Two rows of filters that work together: category and tag. A row is left out when no post has any.
+  // One row of filters, by category. A tag still filters when it comes in the address (a tag chip on a post).
   const categories = [...new Set(state.posts.map((p) => p.category).filter(Boolean))].sort();
-  const tags = [...new Set(state.posts.flatMap((p) => p.tags || []))].sort();
+  const tags = state.tag ? [state.tag] : [];
   const group = (kind, label, values, current) =>
     values.length
       ? `<div class="blog-tags__group" role="group" aria-label="Filter by ${kind}"><span class="label">${label}</span><button type="button" class="filter${current ? '' : ' is-active'}" data-filter-kind="${kind}" data-value="" aria-pressed="${!current}">All</button>${list(
@@ -61,8 +62,9 @@ function render() {
   const view = paginate(filtered, state.page, PER_PAGE);
   state.page = view.page;
 
+  const browsing = !state.q && !state.tag && !state.category && view.page === 1;
   grid.innerHTML = view.items.length
-    ? list(view.items, (p, i) => postCard(p, { eager: i === 0 }))
+    ? browsing ? blogListHtml(view.items) : list(view.items, (p, i) => postCard(p, { eager: i === 0, row: true }))
     : message(
         state.posts.length ? 'No matching posts' : 'No posts yet',
         state.posts.length ? 'Try a different search or tag.' : 'Check back soon — the first posts are on their way.',
@@ -117,5 +119,8 @@ pager.addEventListener('click', (event) => {
   }
   state.posts = live.length ? mergeBuiltInPosts(live) : [...builtInPosts].sort(newestFirst);
   render();
+  const videos = main.querySelector('[data-all-videos]');
+  if (videos) videos.innerHTML = blogVideosHtml(state.posts);
+  enhanceVideos(main);
   setJsonLd(jsonLdText(blogJsonLd(location.origin, state.posts)));
 })();

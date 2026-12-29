@@ -4,7 +4,7 @@
 //
 // They are explainers based on the projects on this site. Edit the wording so it sounds like you.
 //
-// coverImage is the post thumbnail (a file in public/images/blog/ or a Cloudinary URL). videos are the
+// gallery holds real screenshots shown under the post, each with a caption. coverImage is the post thumbnail (a file in public/images/blog/ or a Cloudinary URL). videos are the
 // "Watch & learn" guides shown under the post and as the card badge; each link was checked to exist.
 
 const AUTHOR = 'Muhammad Umer Rizwan';
@@ -13,6 +13,11 @@ const DATE = '2026-11-07';
 export const builtInPosts = [
   {
     slug: 'how-a-free-list-allocator-works',
+    gallery: [
+      { src: 'images/projects/allocator-fragmentation.webp', caption: 'Fragmentation: 34304 bytes are free in three holes, but the largest is 16000 bytes, so a 20000-byte request returns NULL.' },
+      { src: 'images/projects/allocator-coalescing.webp', caption: 'Coalescing: freeing the middle block merges three holes into 26064 bytes, and the 20000-byte request succeeds.' },
+    ],
+
     subtitle: 'Blocks, a free list, and the merge step that stops memory from fragmenting.',
     category: 'Systems',
     resources: [
@@ -48,6 +53,11 @@ export const builtInPosts = [
   },
   {
     slug: 'dijkstra-vs-a-star',
+    gallery: [
+      { src: 'images/projects/algovisualizer-race.gif', caption: 'Dijkstra and A* spreading across the same grid. A* explores 115 cells, Dijkstra 127; both find a path of cost 24.' },
+      { src: 'images/projects/algovisualizer-compare.webp', caption: 'BFS goes straight through the mud (18 steps, cost 30); Dijkstra goes around it (24 steps, cost 24).' },
+    ],
+
     subtitle: 'Both find a shortest path. One explores by cost so far, the other adds a guess about the goal.',
     category: 'Algorithms',
     resources: [
@@ -82,6 +92,11 @@ export const builtInPosts = [
   },
   {
     slug: 'what-the-database-should-enforce-in-a-role-based-lms',
+    gallery: [
+      { src: 'images/projects/gu-tech-lms.webp', caption: 'The GU TECH LMS sign-up page: an administrator reviews every registration before a student gets access.' },
+      { src: 'images/repos/university-portal.webp', caption: 'The university portal repository that the LMS grew from.' },
+    ],
+
     subtitle: 'Why roles, row-level security and server-side scoring belong in the backend, not the browser.',
     category: 'Security',
     resources: [
@@ -151,6 +166,12 @@ export const builtInPosts = [
   },
   {
     slug: 'small-browser-apps-without-a-framework',
+    gallery: [
+      { src: 'images/projects/attendance.jpg', caption: 'The attendance and timetable app: sign in as a student, teacher or admin.' },
+      { src: 'images/projects/taskflow.jpg', caption: 'TaskFlow, a kanban board whose tasks live in IndexedDB.' },
+      { src: 'images/projects/calculator.jpg', caption: 'A small calculator, the first of these single-file apps.' },
+    ],
+
     subtitle: 'Plain objects, optional storage, escaped output and accessibility habits from small single-file apps.',
     category: 'Web Development',
     resources: [
@@ -313,7 +334,7 @@ export const builtInPosts = [
 <p>Sorting inside a column, undo for deletes and automated tests for the database layer. A server version would replace the wrapper with API calls and keep the rest.</p>`,
   },
 ].map((post) => ({
-  authorName: AUTHOR, coverImage: '', subtitle: '', category: '', videos: [], resources: [], published: true, createdAt: DATE, ...post,
+  authorName: AUTHOR, coverImage: '', subtitle: '', category: '', videos: [], resources: [], gallery: [], published: true, createdAt: DATE, ...post,
 }));
 
 /**
@@ -332,6 +353,7 @@ export function withBuiltInDefaults(post) {
     category: post.category || builtIn.category,
     videos: Array.isArray(post.videos) ? post.videos : builtIn.videos,
     resources: Array.isArray(post.resources) ? post.resources : builtIn.resources,
+    gallery: Array.isArray(post.gallery) && post.gallery.length ? post.gallery : builtIn.gallery,
   };
 }
 

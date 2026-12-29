@@ -66,18 +66,6 @@ const TORCH_LINES = [
 ];
 const torchCode = Array.from({ length: 4 }, () => TORCH_LINES.map((l) => `<span>${esc(l)}</span>`).join('')).join('');
 
-/** The portal: a window onto the first project that opens to the full screen as you scroll (scripts/effects.js). */
-const portal = () => `
-<section class="portal" aria-label="Step inside the work" data-portal>
-  <div class="portal__media">
-    <img src="/images/projects/algovisualizer-maze.webp" alt="" width="2133" height="1333" loading="lazy" decoding="async">
-    <div class="portal__veil"></div>
-  </div>
-  <p class="portal__word portal__word--l" aria-hidden="true">Step</p>
-  <p class="portal__word portal__word--r" aria-hidden="true"><em>inside.</em></p>
-  <p class="portal__hint label" aria-hidden="true">Four projects, one at a time</p>
-</section>`;
-
 /** The statement. Every word is its own span; scripts/motion.js fills them in reading order as the section scrolls. */
 const statement = () => `
 <section class="statement inverse" aria-labelledby="statement-title" data-torch>
@@ -99,33 +87,51 @@ const featuredItems = () =>
     return cs && { slug, title: cs.title, kind: cs.kind, status: cs.status, summary: cs.summary, tech: cs.tech, image: cs.screenshots?.[1]?.url || cs.screenshots?.[0]?.url, live: '', repo: cs.repo };
   }).filter(Boolean);
 
-const work = () => `
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+// The four featured projects in a browser window. On wide screens the window is pinned and changes project as you
+// scroll (scripts/effects.js); everywhere else, and without JavaScript, they are simply listed one after another.
+const work = () => {
+  const items = featuredItems();
+  const total = String(items.length).padStart(2, '0');
+  return `
 <section class="section work" id="projects" aria-labelledby="work-title">
   <div class="container">
     ${sectionHead({ index: '01', label: 'Selected work', id: 'work-title', lines: ['Learning', '<em>by building.</em>'], lead: 'Full-stack platforms, browser apps and small systems written to understand how things work underneath. Every project has its own case study.', aside: `<a class="link-arrow" href="/projects/">All ${caseStudies.length + webProjects.length} projects ${arrow('right')}</a>` })}
-    <ol class="stack-cards">
-      ${list(featuredItems(), (p, i) => `
-      <li class="stack-card" style="--i:${i}">
-        <article class="stack-card__inner" aria-labelledby="feat-${esc(p.slug)}">
-          <div class="stack-card__copy">
-            <p class="label stack-card__meta"><span>${String(i + 1).padStart(2, '0')} / ${String(FEATURED.length).padStart(2, '0')}</span><span>${esc(p.kind)}</span></p>
-            <h3 class="stack-card__title" id="feat-${esc(p.slug)}">${esc(p.title)}</h3>
-            <p class="stack-card__summary">${esc(p.summary)}</p>
+  </div>
+  <div class="showcase" data-showcase>
+    <div class="showcase__stage container">
+      <ol class="showcase__list">
+        ${list(items, (p, i) => `
+        <li class="showcase__slide" data-slide>
+          <article class="showcase__copy" aria-labelledby="feat-${esc(p.slug)}">
+            <p class="label showcase__meta"><span>${String(i + 1).padStart(2, '0')} / ${total}</span><span>${esc(p.kind)}</span></p>
+            <h3 class="showcase__title" id="feat-${esc(p.slug)}">${esc(p.title)}</h3>
+            <p class="showcase__summary">${esc(p.summary)}</p>
             <ul class="chips" aria-label="Technologies">${list((p.tech || []).slice(0, 5), (t) => `<li class="chip">${esc(t)}</li>`)}</ul>
-            <p class="stack-card__links">
+            <p class="showcase__links">
               <a class="btn btn--ink btn--sm" href="${esc(projectPath(p.slug))}">Read the case study <span class="btn__disc">${arrow('right')}</span></a>
               ${p.live ? `<a class="link-arrow" href="${esc(p.live)}" target="_blank" rel="noopener noreferrer">Live site ${arrow('ne')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}
               ${repoUrl(p.repo) ? `<a class="link-arrow" href="${esc(repoUrl(p.repo))}" target="_blank" rel="noopener noreferrer">Source ${arrow('ne')}<span class="sr-only"> (opens in a new tab)</span></a>` : ''}
             </p>
-          </div>
-          <a class="stack-card__shot" href="${esc(projectPath(p.slug))}" tabindex="-1" aria-hidden="true">
-            <img src="${esc(rootPath(p.image))}" alt="" width="960" height="600" loading="lazy" decoding="async">
+          </article>
+          <a class="showcase__window" href="${esc(projectPath(p.slug))}" tabindex="-1" aria-hidden="true">
+            <span class="showcase__bar"><i></i><i></i><i></i><span>${esc(hostOf(p.live) || (repoUrl(p.repo) ? 'github.com' : 'localhost'))}</span></span>
+            <span class="showcase__shot"><img src="${esc(rootPath(p.image))}" alt="" width="960" height="600" loading="lazy" decoding="async"></span>
           </a>
-        </article>
-      </li>`)}
-    </ol>
+        </li>`)}
+      </ol>
+      <p class="showcase__rail" aria-hidden="true"><span data-showcase-num>01</span> / ${total} <span class="showcase__progress"><i data-showcase-bar></i></span></p>
+    </div>
   </div>
 </section>`;
+};
 
 const skillsPreview = () => {
   const byLevel = Object.keys(levels).map((level) => ({ level, items: skills.filter((s) => s.level === level).flatMap((s) => s.items) }));
@@ -179,7 +185,6 @@ const educationPreview = () => `
 export const renderHome = () => `
 ${hero()}
 ${statement()}
-${portal()}
 ${work()}
 ${skillsPreview()}
 ${journeyPreview()}

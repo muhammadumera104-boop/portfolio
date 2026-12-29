@@ -16,7 +16,7 @@ export function thumbnailOf(post) {
 
 const CARD_WIDTHS = [400, 640, 960];
 
-export const postCard = (post, { eager = false, level = 'h2' } = {}) => {
+export const postCard = (post, { eager = false, level = 'h2', feature = false, row = false } = {}) => {
   const thumb = thumbnailOf(post);
   const videos = normalizeVideos(post.videos);
   const img = thumb
@@ -27,12 +27,12 @@ export const postCard = (post, { eager = false, level = 'h2' } = {}) => {
       })()
     : '<div class="post-card__img post-card__img--none" aria-hidden="true"></div>';
   return `
-<a class="post-card" href="${esc(postPath(post.slug))}">
+<a class="post-card${feature ? ' post-card--feature' : ''}${row ? ' post-card--row' : ''}" href="${esc(postPath(post.slug))}">
   <div class="post-card__media">${img}${videos.length ? `<span class="post-card__badge"><span aria-hidden="true">▶</span> ${videos.length === 1 ? 'Video guide' : `${videos.length} video guides`}</span>` : ''}</div>
   <div class="post-card__body">
     <p class="label post-card__meta">${post.category ? `<span class="post-card__cat">${esc(post.category)}</span> · ` : ''}${esc(formatDate(post.createdAt))} · ${post.readingTime || readingTime(post.content)} min read</p>
     <${level} class="post-card__title">${esc(post.title)}</${level}>
-    <p class="post-card__excerpt">${esc(post.excerpt || '')}</p>
+    <p class="post-card__excerpt">${esc(post.subtitle || post.excerpt || '')}</p>
     <ul class="chips">${list(post.tags || [], (t) => `<li class="chip">${esc(t)}</li>`)}</ul>
   </div>
 </a>`;
@@ -52,12 +52,42 @@ export const latestPostsHtml = (posts) =>
 </section>`
     : '';
 
+/** One wide card for the newest post, then the rest as a list (used by the build and by blog.js). */
+export const blogListHtml = (posts) =>
+  posts.length
+    ? `${postCard(posts[0], { eager: true, feature: true })}${list(posts.slice(1), (p) => postCard(p, { row: true }))}`
+    : '';
+
+/** Every video guide from every post in one place, each labelled with the post it belongs to. */
+export const blogVideosHtml = (posts) => {
+  const items = posts.flatMap((p) => normalizeVideos(p.videos).map((v) => ({ ...v, post: p })));
+  if (!items.length) return '';
+  return `
+<section class="container videos videos--all" aria-labelledby="all-videos-title">
+  <p class="label"><span class="section-head__index">(Watch)</span> ${items.length} video guides</p>
+  <h2 id="all-videos-title" class="related__title">Learn it on <em>video</em></h2>
+  <p class="videos__lead">Talks and tutorials I learned from, picked for each post. Click a thumbnail to play it here.</p>
+  <ul class="videos__list">${list(items, (v) => `
+    <li>
+      <a class="video-card" href="${esc(v.href)}" target="_blank" rel="noopener noreferrer" data-video-title="${esc(v.title || 'Video guide')}"${v.embed ? ` data-video-embed="${esc(v.embed)}"` : ''}${v.src ? ` data-video-src="${esc(v.src)}"` : ''}>
+        <span class="video-card__thumb">
+          ${v.thumb ? `<img src="${esc(v.thumb)}" width="480" height="360" alt="" loading="lazy" decoding="async">` : ''}
+          <span class="video-card__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+        </span>
+        <span class="video-card__title">${esc(v.title || 'Video guide')}</span>
+        <span class="label">Watch on ${esc(v.label)}<span class="sr-only"> (opens in a new tab)</span></span>
+      </a>
+      <a class="video-card__post" href="${esc(postPath(v.post.slug))}">Goes with: ${esc(v.post.title)}</a>
+    </li>`)}</ul>
+</section>`;
+};
+
 /** The blog list page body. `posts` is every published post, newest first. */
 export const blogPageHtml = (posts) => `
 <section class="page-head container">
   <p class="label"><span class="section-head__index">(Blog)</span> Writing</p>
   <h1 class="page-head__title">Notes from <em>learning</em> in public.</h1>
-  <p class="page-head__lead">Short write-ups on programming, algorithms and building for the web, each with a thumbnail and video guides to go deeper. <a class="link-arrow" href="/rss.xml">Follow with RSS</a></p>
+  <p class="page-head__lead">What I learned building each project, with screenshots from the real thing and video guides to go deeper. <a class="link-arrow" href="/rss.xml">Follow with RSS</a></p>
 </section>
 <section class="container blog">
   <div class="blog-tools">
@@ -65,9 +95,10 @@ export const blogPageHtml = (posts) => `
     <input id="blog-search" class="blog-search" type="search" placeholder="Search posts…" autocomplete="off" maxlength="80">
     <div class="blog-tags" data-tags></div>
   </div>
-  <div class="post-grid" data-grid aria-live="polite" data-prerendered>${list(posts, (p, i) => postCard(p, { eager: i === 0 }))}</div>
+  <div class="blog-list" data-grid aria-live="polite" data-prerendered>${blogListHtml(posts)}</div>
   <nav class="pager" aria-label="Pagination" data-pager></nav>
-</section>`;
+</section>
+<div data-all-videos>${blogVideosHtml(posts)}</div>`;
 
 /** "Watch & learn": thumbnail cards that link to YouTube and play inline (privacy-friendly) when JS is on. */
 export function videoGuidesHtml(videos, { title = 'Watch & learn', lead = 'Video guides that explain the same ideas. They open in a new tab, or play right here when you click the thumbnail.' } = {}) {
@@ -135,10 +166,25 @@ export const authorBoxHtml = (post) => {
 export const relatedHtml = (related) =>
   related.length
     ? `<section class="container related" aria-labelledby="related-title">
-    <h2 id="related-title" class="related__title">Related posts</h2>
-    <ul class="related__list">${list(related, (p) => `<li><a href="${esc(postPath(p.slug))}">${esc(p.title)}</a><span class="label">${esc(formatDate(p.createdAt))}</span></li>`)}</ul>
+    <h2 id="related-title" class="related__title">Keep reading</h2>
+    <div class="post-grid post-grid--related">${list(related, (p) => postCard(p, { level: 'h3' }))}</div>
   </section>`
     : '';
+
+/** Real screenshots that go with a post, each with a caption that says what it shows. */
+export const galleryHtml = (gallery = []) => {
+  const items = (Array.isArray(gallery) ? gallery : []).filter((g) => g && g.src);
+  if (!items.length) return '';
+  return `
+<section class="container post-gallery" aria-labelledby="gallery-title">
+  <h2 id="gallery-title" class="related__title">From the project</h2>
+  <div class="post-gallery__grid">${list(items, (g) => `
+    <figure class="post-gallery__item">
+      <img src="${esc(rootPath(g.src))}" alt="${esc(g.caption || '')}" loading="lazy" decoding="async">
+      ${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}
+    </figure>`)}</div>
+</section>`;
+};
 
 const slugify = (text) =>
   text.toLowerCase().replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'section';
@@ -188,6 +234,7 @@ export function articleHtml(post, { url, bodyHtml, related = [], views = null })
     <div class="prose" data-prose>${body.html}</div>
     ${shareHtml(url, post.title)}
   </article>
+  ${galleryHtml(post.gallery)}
   ${videoGuidesHtml(post.videos)}
   ${resourcesHtml(post.resources)}
   ${authorBoxHtml(post)}

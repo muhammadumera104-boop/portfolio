@@ -1,0 +1,218 @@
+/* Blog, v3.2: one featured post, a clean list, real screenshots in black and white that come into colour on hover,
+   galleries under the posts and every video guide in one place. Monochrome: no accent colour in the blog. */
+
+.post-card__cat,
+.article__meta a,
+.resources__list a,
+.prose a {
+  color: var(--fg);
+}
+
+.post-card__img {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* ── The list ─────────────────────────────────────────────── */
+.blog-list {
+  display: grid;
+  border-top: 1px solid var(--fg);
+}
+
+.post-card--feature {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.post-card--feature .post-card__media {
+  border-radius: 16px;
+}
+
+.post-card--feature .post-card__title {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.post-card--feature .post-card__excerpt {
+  font-size: var(--fs-lead, 1.15rem);
+  line-height: 1.4;
+}
+
+
+.post-card--row {
+  grid-template-columns: 4.5rem minmax(0, 1fr) clamp(9rem, 22vw, 17rem);
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: center;
+  padding-block: clamp(1.1rem, 2.5vw, 1.75rem);
+  border-bottom: 1px solid var(--rule);
+  counter-increment: post;
+}
+
+.blog-list {
+  counter-reset: post 1;
+}
+
+.post-card--row::before {
+  content: counter(post, decimal-leading-zero);
+  align-self: start;
+  padding-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  color: var(--fg-muted);
+}
+
+.post-card--row .post-card__media {
+  order: 3;
+  border-radius: 10px;
+}
+
+.post-card--row .post-card__body {
+  order: 2;
+}
+
+.post-card--row .post-card__title {
+  font-size: clamp(1.15rem, 1.9vw, 1.65rem);
+}
+
+.post-card--row .chips {
+  display: none;
+}
+
+.post-card--row .post-card__badge {
+  display: none;
+}
+
+.post-card--row:hover {
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+}
+
+/* Search or a filter: plain rows without numbers. */
+.blog-list:not(:has(.post-card--feature)) {
+  counter-reset: post;
+}
+
+/* Related posts at the end of a post: three small cards. */
+.post-grid--related {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+/* ── Filters: one quiet row ───────────────────────────────── */
+.blog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.blog-tags__group > .label {
+  display: none;
+}
+
+/* ── Gallery under a post ─────────────────────────────────── */
+.post-gallery {
+  margin-block: var(--s-7);
+}
+
+.post-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--s-5);
+}
+
+.post-gallery__item {
+  margin: 0;
+}
+
+.post-gallery__item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 12px;
+  background: #111;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+.post-gallery__item figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--fs-small, 0.9rem);
+  line-height: 1.45;
+  color: var(--fg-muted);
+}
+
+/* ── Every video in one place ─────────────────────────────── */
+.videos--all {
+  max-width: var(--max-width);
+  margin-top: clamp(4rem, 9vw, 8rem);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--fg);
+}
+
+.videos--all .related__title em {
+  font-style: normal;
+  color: var(--fg-muted);
+}
+
+.videos--all .videos__list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+
+.video-card__post {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: var(--fs-small, 0.9rem);
+  color: var(--fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+.video-card__post:hover {
+  color: var(--fg);
+}
+
+@media (max-width: 760px) {
+  .post-card--feature {
+    grid-template-columns: 1fr;
+  }
+
+  .post-card--row {
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    gap: 1rem;
+  }
+
+  .post-card--row::before {
+    display: none;
+  }
+
+  .post-card--row .post-card__excerpt {
+    display: none;
+  }
+
+  .post-card--row .post-card__media {
+    aspect-ratio: 1;
+  }
+}
+
+.related:has(.post-grid--related) {
+  max-width: var(--max-width);
+}
+
+.post-grid--related {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.author-box a,
+.author a {
+  color: var(--fg);
+}

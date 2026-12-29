@@ -91,12 +91,28 @@ describe('articleHtml and blogPageHtml', () => {
   });
   it('prerenders one card per post on the blog page', () => {
     const html = blogPageHtml(builtInPosts);
-    expect(html.match(/class="post-card"/g)).toHaveLength(builtInPosts.length);
+    expect(html.match(/class="post-card[ "]/g)).toHaveLength(builtInPosts.length);
+    expect(html.match(/post-card--feature/g)).toHaveLength(1);
     expect(html).toContain('data-prerendered');
+  });
+
+  it('collects every video guide on the blog page, each linked to its post', () => {
+    const html = blogPageHtml(builtInPosts);
+    const total = builtInPosts.reduce((n, p) => n + normalizeVideos(p.videos).length, 0);
+    expect(html.match(/class="video-card__post"/g)).toHaveLength(total);
   });
 });
 
 describe('built-in post media', () => {
+  it('shows gallery screenshots that exist in public/, each with a caption', () => {
+    for (const post of builtInPosts) {
+      for (const g of post.gallery) {
+        expect(existsSync(resolve(import.meta.dirname, '../public', g.src)), g.src).toBe(true);
+        expect(g.caption.length, g.src).toBeGreaterThan(10);
+      }
+    }
+  });
+
   it('gives every built-in post a thumbnail that exists in public/ and at least one valid video', () => {
     for (const post of builtInPosts) {
       expect(post.coverImage, post.slug).toMatch(/^images\/blog\/.+\.jpg$/);

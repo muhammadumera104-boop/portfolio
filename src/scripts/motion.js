@@ -5,7 +5,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { paperBurn } from './paper-burn.js';
+import { paperBurn, printText } from './paper-burn.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -52,15 +52,30 @@ function heroEntrance() {
     const counter = { v: 0 };
     tl.from(intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span'), { yPercent: 110, duration: DUR.slow, stagger: 0.08 })
       .to(counter, { v: 100, duration: 0.9, ease: 'power2.inOut', onUpdate: () => (count.textContent = String(Math.round(counter.v)).padStart(2, '0')) }, '<')
-      .to(intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span'), { yPercent: -110, duration: 0.5, ease: 'power3.in', stagger: 0.04 }, '+=0.15')
-      // The dark sheet burns away to reveal the hero (scripts/paper-burn.js).
+      // The sheet, text and all, burns away from the corner to reveal the hero (scripts/paper-burn.js).
       .add(() => {
         const cols = intro.querySelector('.intro__cols');
-        const colour = getComputedStyle(cols.firstElementChild).backgroundColor;
-        paperBurn(intro, { colour, duration: 1500 }).then(() => intro.remove());
-        requestAnimationFrame(() => (cols.style.visibility = 'hidden'));
-      }, '-=0.1')
-      .to({}, { duration: 1.2 });
+        const texts = [...intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span')];
+        const paper = getComputedStyle(cols.firstElementChild).backgroundColor;
+        const paint = (ctx, scale, w, h) => {
+          ctx.fillStyle = paper;
+          ctx.fillRect(0, 0, w, h);
+          // A little grain, so it reads as paper rather than a flat panel.
+          const grain = ctx.getImageData(0, 0, w, h);
+          for (let i = 0; i < grain.data.length; i += 4) {
+            const n = (Math.random() - 0.5) * 10;
+            grain.data[i] += n; grain.data[i + 1] += n; grain.data[i + 2] += n;
+          }
+          ctx.putImageData(grain, 0, 0);
+          texts.forEach((el) => printText(ctx, el, scale));
+        };
+        paperBurn(intro, { paint, duration: 2300 }).then(() => intro.remove());
+        requestAnimationFrame(() => {
+          cols.style.visibility = 'hidden';
+          texts.forEach((el) => (el.style.visibility = 'hidden'));
+        });
+      }, '+=0.35')
+      .to({}, { duration: 1.1 });
 
     // Any interaction skips straight to the hero.
     const skip = () => {

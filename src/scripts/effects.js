@@ -1,10 +1,10 @@
 // Four signature effects, all in black and white:
 //  - liquid glass: the header pills catch a soft highlight that follows the pointer;
 //  - flashlight: on the dark statement, the pointer is a torch that reveals the code underneath;
-//  - portal zoom: on the home page a small window onto the first project opens to fill the screen as you scroll;
+//  - showcase: on the home page the featured projects change inside one pinned browser window as you scroll;
 //  - particle text: the footer wordmark is drawn as dust that scatters from the pointer and settles back.
 // Each one is decoration over real markup: without JavaScript, or with reduced motion, the page reads the same.
-// GSAP is loaded only where the portal exists (the home page), so blog and case-study pages stay light.
+// GSAP is loaded only where the showcase exists (the home page), so blog and case-study pages stay light.
 
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -44,33 +44,51 @@ const flashlight = () => {
   section.addEventListener('pointerleave', () => section.classList.remove('is-lit'));
 };
 
-/** Portal zoom: pin the stage and open the window from a card to the whole viewport. */
-const portalZoom = async () => {
-  const portal = document.querySelector('[data-portal]');
-  if (!portal || reduced()) return;
+/** Showcase: pin the project window and move through the four projects as the page scrolls (wide screens only). */
+const showcase = async () => {
+  const root = document.querySelector('[data-showcase]');
+  if (!root || reduced() || !matchMedia('(min-width: 961px)').matches) return;
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
-  portal.classList.add('is-live');
-  const media = portal.querySelector('.portal__media');
-  const img = portal.querySelector('.portal__media img');
-  const left = portal.querySelector('.portal__word--l');
-  const right = portal.querySelector('.portal__word--r');
-  const hint = portal.querySelector('.portal__hint');
-  const mm = gsap.matchMedia();
-  mm.add({ wide: '(min-width: 761px)', narrow: '(max-width: 760px)' }, ({ conditions }) => {
-    const start = conditions.wide ? 'inset(27% 35% 27% 35% round 22px)' : 'inset(31% 14% 31% 14% round 18px)';
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: portal, start: 'top top', end: '+=140%', scrub: 0.6, pin: true, anticipatePin: 1 },
-    });
-    tl.fromTo(media, { clipPath: start }, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, 0)
-      .fromTo(img, { scale: 1.3 }, { scale: 1 }, 0)
-      .to(left, conditions.wide ? { xPercent: -140, autoAlpha: 0 } : { yPercent: -160, autoAlpha: 0 }, 0)
-      .to(right, conditions.wide ? { xPercent: 140, autoAlpha: 0 } : { yPercent: 160, autoAlpha: 0 }, 0)
-      .to(hint, { autoAlpha: 0, duration: 0.25 }, 0)
-      .fromTo(portal.querySelector('.portal__veil'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 0.65);
-    return () => tl.kill();
+  const slides = [...root.querySelectorAll('[data-slide]')];
+  if (slides.length < 2) return;
+  root.classList.add('is-pinned');
+  const num = root.querySelector('[data-showcase-num]');
+  const bar = root.querySelector('[data-showcase-bar]');
+  const copy = (s) => s.querySelector('.showcase__copy');
+  const shot = (s) => s.querySelector('.showcase__window');
+
+  gsap.set(slides.slice(1).map(copy), { autoAlpha: 0, y: 30 });
+  gsap.set(slides.slice(1).map(shot), { clipPath: 'inset(100% 0% 0% 0% round 18px)' });
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'power2.inOut' },
+    scrollTrigger: {
+      trigger: root,
+      start: 'top top',
+      end: `+=${slides.length * 85}%`,
+      scrub: 0.5,
+      pin: true,
+      anticipatePin: 1,
+      onUpdate: (self) => {
+        // The project on show is the last one whose text has faded in.
+        let i = 0;
+        slides.forEach((s, k) => { if (Number(gsap.getProperty(copy(s), 'autoAlpha')) > 0.5) i = k; });
+        num.textContent = String(i + 1).padStart(2, '0');
+        bar.style.transform = `scaleX(${self.progress})`;
+      },
+    },
   });
+  // The first window opens out of a small frame, the way a page loads.
+  tl.fromTo(shot(slides[0]), { clipPath: 'inset(14% 18% 14% 18% round 18px)' }, { clipPath: 'inset(0% 0% 0% 0% round 18px)', duration: 0.6 });
+  slides.slice(1).forEach((slide, k) => {
+    const prev = slides[k];
+    tl.to(copy(prev), { autoAlpha: 0, y: -30, duration: 0.35 }, '+=0.45')
+      .to(shot(slide), { clipPath: 'inset(0% 0% 0% 0% round 18px)', duration: 0.7 }, '<')
+      .fromTo(slide.querySelector('.showcase__shot img'), { scale: 1.15 }, { scale: 1, duration: 0.7 }, '<')
+      .to(copy(slide), { autoAlpha: 1, y: 0, duration: 0.4 }, '<+=0.3');
+  });
+  tl.to({}, { duration: 0.4 });
 };
 
 /** Particle text: sample the wordmark's pixels into dots with a spring back to their place. */
@@ -203,6 +221,6 @@ const particleText = () => {
 export const initEffects = () => {
   liquidGlass();
   flashlight();
-  portalZoom();
+  showcase();
   particleText();
 };

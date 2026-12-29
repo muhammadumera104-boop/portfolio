@@ -13,5 +13,6 @@ import './motion.css';
 import './motion-extras.css';
 import './system.css';
 import './effects.css';
+import './blog.css';
 import './rtl.css';
 import './print.css';

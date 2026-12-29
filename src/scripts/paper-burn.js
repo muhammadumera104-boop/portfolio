@@ -1,12 +1,14 @@
-// Paper burn: an element's sheet burns away from a few points, with a glowing ember edge and a charred rim,
-// revealing what is underneath. Drawn on a small canvas that the browser scales up, so it stays cheap.
+// Paper burn: a sheet of cream paper, with the intro's text printed on it, catches fire at one corner and burns
+// away in a sweep: a flickering flame front, a white-hot line, a black charred rim, a brown scorch ahead of it and
+// sparks rising off the edge. What is underneath (the real page) shows through the hole. Drawn on a canvas at half
+// resolution that the browser scales up; one frame costs a few milliseconds.
 
 const hash = (x, y) => {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
 };
 
-const valueNoise = (x, y) => {
+const noise = (x, y) => {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const xf = x - xi;
@@ -20,11 +22,11 @@ const valueNoise = (x, y) => {
   return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 };
 
-const fbm = (x, y) => {
+const fbm = (x, y, octaves = 4) => {
   let sum = 0;
   let amp = 0.5;
-  for (let o = 0; o < 4; o++) {
-    sum += valueNoise(x, y) * amp;
+  for (let o = 0; o < octaves; o++) {
+    sum += noise(x, y) * amp;
     x *= 2.03;
     y *= 2.03;
     amp *= 0.5;
@@ -32,20 +34,17 @@ const fbm = (x, y) => {
   return sum;
 };
 
-const parseColour = (css) => {
-  const m = css.match(/\d+(\.\d+)?/g);
-  return m && m.length >= 3 ? m.slice(0, 3).map(Number) : [17, 17, 16];
-};
+const mix = (a, b, t) => a + (b - a) * t;
 
 /**
- * Burn `host` away. The canvas is painted in `colour` and placed inside `host`; anything else in `host` should be
- * hidden by the caller once this resolves its first frame. Resolves when the sheet is gone.
+ * Burn the page-sized `host` away. `paint(ctx, scale)` draws the sheet (paper and its text) onto a canvas the size
+ * of the viewport divided by `scale`; the caller hides its own DOM copy once the promise's first frame is up.
  */
-export const paperBurn = (host, { colour = 'rgb(17,17,16)', duration = 1500 } = {}) =>
+export const paperBurn = (host, { paint, duration = 2200 } = {}) =>
   new Promise((resolve) => {
     const W = innerWidth;
     const H = innerHeight;
-    const scale = W > 900 ? 5 : 4;
+    const scale = 2;
     const gw = Math.ceil(W / scale);
     const gh = Math.ceil(H / scale);
     const canvas = document.createElement('canvas');
@@ -53,57 +52,116 @@ export const paperBurn = (host, { colour = 'rgb(17,17,16)', duration = 1500 } = 
     canvas.height = gh;
     canvas.className = 'burn';
     canvas.setAttribute('aria-hidden', 'true');
-    host.append(canvas);
     const ctx = canvas.getContext('2d');
     if (!ctx) { resolve(); return; }
 
-    // Where the fire starts: one low on the left, one high on the right, one in the middle a moment later.
-    const origins = [[0.18, 0.82, 0], [0.86, 0.22, 0.05], [0.55, 0.55, 0.18]];
-    const field = new Float32Array(gw * gh);
+    // The sheet as it looks before the fire: paper, grain and the printed text.
+    paint?.(ctx, scale, gw, gh);
+    const sheet = ctx.getImageData(0, 0, gw, gh).data;
+    host.append(canvas);
+
+    // The burn order: a sweep from the bottom-left corner to the top-right, broken up by large, slow noise so the
+    // front is ragged like real paper. Normalised to 0..1.
     const aspect = W / H;
-    let max = 0;
+    const field = new Float32Array(gw * gh);
+    let lo = Infinity;
+    let hi = -Infinity;
     for (let y = 0; y < gh; y++) {
       for (let x = 0; x < gw; x++) {
         const nx = x / gw;
         const ny = y / gh;
-        let d = Infinity;
-        for (const [ox, oy, delay] of origins) d = Math.min(d, Math.hypot((nx - ox) * aspect, ny - oy) + delay);
-        const v = d + fbm(nx * 6 * aspect, ny * 6) * 0.42;
+        const sweep = Math.hypot(nx * aspect, 1 - ny) / Math.hypot(aspect, 1);
+        const v = sweep * 0.78 + fbm(nx * 3.2 * aspect, ny * 3.2) * 0.34;
         field[y * gw + x] = v;
-        if (v > max) max = v;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
       }
     }
-    for (let i = 0; i < field.length; i++) field[i] /= max;
+    for (let i = 0; i < field.length; i++) field[i] = (field[i] - lo) / (hi - lo);
 
-    const [pr, pg, pb] = parseColour(colour);
-    const img = ctx.createImageData(gw, gh);
-    const px = img.data;
+    const out = ctx.createImageData(gw, gh);
+    const px = out.data;
+    const sparks = [];
     const start = performance.now();
 
     const frame = (now) => {
       if (!canvas.isConnected) { resolve(); return; }
+      const time = (now - start) / 1000;
       const k = Math.min(1, (now - start) / duration);
-      const t = -0.04 + (k * k * (3 - 2 * k)) * 1.12; // smoothstep, burns slowly, then catches
-      for (let i = 0, j = 0; i < field.length; i++, j += 4) {
-        const d = field[i] - t;
-        if (d < 0) { px[j + 3] = 0; continue; }
-        let r = pr; let g = pg; let b = pb; let a = 255;
-        if (d < 0.012) { // the ember line, white-hot to orange
-          const e = d / 0.012;
-          r = 255; g = 236 - e * 90; b = 190 - e * 150;
-          a = 255 * (0.55 + e * 0.45);
-        } else if (d < 0.05) { // glowing char
-          const e = (d - 0.012) / 0.038;
-          r = 255 + (34 - 255) * e; g = 146 + (22 - 146) * e; b = 40 + (14 - 40) * e;
-        } else if (d < 0.12) { // scorched paper just ahead of the flame
-          const e = (d - 0.05) / 0.07;
-          r = 34 + (pr - 34) * e; g = 22 + (pg - 22) * e; b = 14 + (pb - 14) * e;
+      // Catches slowly, then runs: the front goes from just before the corner to past the far edge.
+      const t = -0.06 + k ** 1.35 * 1.2;
+
+      for (let y = 0, i = 0; y < gh; y++) {
+        for (let x = 0; x < gw; x++, i++) {
+          const j = i * 4;
+          let d = field[i] - t;
+          if (d < -0.1) { px[j + 3] = 0; continue; } // long burnt: nothing left to draw
+          if (d > 0.2) { // untouched paper
+            px[j] = sheet[j]; px[j + 1] = sheet[j + 1]; px[j + 2] = sheet[j + 2]; px[j + 3] = 255;
+            continue;
+          }
+          // Near the front the edge flickers: fine noise that moves upwards over time.
+          if (d < 0.08) d += (fbm(x * 0.09, y * 0.09 + time * 2.6, 2) - 0.5) * 0.045;
+          if (d < -0.07) { px[j + 3] = 0; continue; }
+          let r; let g; let b; let a = 255;
+          if (d < 0) {
+            // Flames licking up from the burnt side.
+            const f = (1 + d / 0.07) * fbm(x * 0.05, y * 0.035 + time * 3.4, 2) * 1.75;
+            if (f < 0.35) { px[j + 3] = 0; continue; }
+            const e = Math.min(1, (f - 0.35) / 0.65);
+            r = 255; g = mix(70, 214, e); b = mix(0, 92, e); a = mix(40, 235, e);
+          } else if (d < 0.006) { // white-hot line
+            r = 255; g = 244; b = 205;
+          } else if (d < 0.022) { // orange glow into deep red
+            const e = (d - 0.006) / 0.016;
+            r = mix(255, 150, e); g = mix(160, 28, e); b = mix(40, 8, e);
+          } else if (d < 0.05) { // char
+            const e = (d - 0.022) / 0.028;
+            r = mix(60, 14, e); g = mix(14, 11, e); b = mix(6, 10, e);
+          } else { // scorch: the paper browns before it burns
+            const e = Math.min(1, (d - 0.05) / 0.15);
+            const sr = sheet[j]; const sg = sheet[j + 1]; const sb = sheet[j + 2];
+            r = mix(38, sr, e ** 0.6); g = mix(24, sg, e ** 0.6); b = mix(14, sb, e ** 0.6);
+          }
+          px[j] = r; px[j + 1] = g; px[j + 2] = b; px[j + 3] = a;
+          // Now and then a spark leaves the hot line.
+          if (d < 0.01 && d > 0 && Math.random() < 0.0016) sparks.push({ x, y, vx: (Math.random() - 0.3) * 0.6, vy: -0.6 - Math.random() * 1.2, life: 1 });
         }
-        px[j] = r; px[j + 1] = g; px[j + 2] = b; px[j + 3] = a;
       }
-      ctx.putImageData(img, 0, 0);
-      if (k < 1) requestAnimationFrame(frame);
+      ctx.putImageData(out, 0, 0);
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (let s = sparks.length - 1; s >= 0; s--) {
+        const p = sparks[s];
+        p.x += p.vx; p.y += p.vy; p.vy -= 0.01; p.life -= 0.022;
+        if (p.life <= 0) { sparks.splice(s, 1); continue; }
+        ctx.fillStyle = `rgba(255, ${Math.round(150 + 90 * p.life)}, 60, ${p.life})`;
+        ctx.fillRect(p.x, p.y, 1.2, 1.2);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      if (k < 1 || sparks.length) requestAnimationFrame(frame);
       else { canvas.remove(); resolve(); }
     };
     requestAnimationFrame(frame);
   });
+
+/** Draws a DOM text element onto the sheet canvas where it sits on screen, in its own font and colour. */
+export const printText = (ctx, el, scale) => {
+  const r = el.getBoundingClientRect();
+  if (!r.width) return;
+  const cs = getComputedStyle(el);
+  const size = parseFloat(cs.fontSize) / scale;
+  if ('fontStretch' in ctx) ctx.fontStretch = parseFloat(cs.fontStretch) >= 112 ? 'expanded' : 'normal';
+  ctx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  ctx.fillStyle = cs.color;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : `${parseFloat(cs.letterSpacing) / scale}px`;
+  ctx.textBaseline = 'alphabetic';
+  const text = cs.textTransform === 'uppercase' ? el.textContent.toUpperCase() : el.textContent;
+  const m = ctx.measureText(text);
+  const asc = m.fontBoundingBoxAscent ?? size * 0.8;
+  const desc = m.fontBoundingBoxDescent ?? size * 0.2;
+  const lh = (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2) / scale;
+  ctx.textAlign = 'left';
+  ctx.fillText(text, r.left / scale, r.top / scale + (lh - (asc + desc)) / 2 + asc);
+};
