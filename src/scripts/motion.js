@@ -5,6 +5,8 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import { paperBurn } from './paper-burn.js';
+
 gsap.registerPlugin(ScrollTrigger);
 
 // Mirrors --ease-out / --dur-* in tokens.css.
@@ -51,8 +53,14 @@ function heroEntrance() {
     tl.from(intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span'), { yPercent: 110, duration: DUR.slow, stagger: 0.08 })
       .to(counter, { v: 100, duration: 0.9, ease: 'power2.inOut', onUpdate: () => (count.textContent = String(Math.round(counter.v)).padStart(2, '0')) }, '<')
       .to(intro.querySelectorAll('.intro__mark span, .intro__meta span, .intro__count span'), { yPercent: -110, duration: 0.5, ease: 'power3.in', stagger: 0.04 }, '+=0.15')
-      .to(intro.querySelectorAll('.intro__cols span'), { yPercent: -100, duration: 0.9, ease: EASE_IN_OUT, stagger: 0.07 }, '-=0.2')
-      .add(() => intro.remove());
+      // The dark sheet burns away to reveal the hero (scripts/paper-burn.js).
+      .add(() => {
+        const cols = intro.querySelector('.intro__cols');
+        const colour = getComputedStyle(cols.firstElementChild).backgroundColor;
+        paperBurn(intro, { colour, duration: 1500 }).then(() => intro.remove());
+        requestAnimationFrame(() => (cols.style.visibility = 'hidden'));
+      }, '-=0.1')
+      .to({}, { duration: 1.2 });
 
     // Any interaction skips straight to the hero.
     const skip = () => {
