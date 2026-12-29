@@ -886,20 +886,6 @@ html:not(.fx-on) .name-marquee__track {
   }
 }
 
-/* ── ASCII portrait ── */
-.portrait__ascii {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.portrait__plate {
-  z-index: 2;
-}
-
 /* ── Liquid ripple (the filter is in scripts/reel-fx.js) ── */
 img.is-liquid {
   filter: url(#fx-liquid) !important;
@@ -1118,5 +1104,40 @@ img.is-liquid {
 @media (prefers-reduced-motion: reduce) {
   .venom__drip {
     animation: none;
+  }
+}
+
+/* ── Phones ── */
+@media (max-width: 760px) {
+  /* The header gets a frosted bar once the page moves, so its buttons never sit on top of the content. */
+  .site-header {
+    transition: background-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
+  }
+
+  .site-header.is-scrolled {
+    background: color-mix(in srgb, var(--bg) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+    box-shadow: 0 1px 0 var(--rule);
+  }
+
+  /* Closed accordion strips: one line, cut with an ellipsis. */
+  .accordion__side {
+    max-width: calc(100% - 4.5rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.95rem;
+  }
+
+  .work-stats__item b {
+    font-size: 2.6rem;
+  }
+
+  .cursor-tag {
+    display: none;
+  }
+
+  .portal-tile__word {
+    font-size: 15cqi;
   }
 }
