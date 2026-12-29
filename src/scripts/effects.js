@@ -44,10 +44,10 @@ const flashlight = () => {
   section.addEventListener('pointerleave', () => section.classList.remove('is-lit'));
 };
 
-/** Showcase: pin the project window and move through the four projects as the page scrolls (wide screens only). */
+/** Showcase: pin the window and move through its slides as the page scrolls, on phones and laptops alike. */
 const showcase = async () => {
   const root = document.querySelector('[data-showcase]');
-  if (!root || reduced() || !matchMedia('(min-width: 961px)').matches) return;
+  if (!root || reduced()) return;
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
   gsap.registerPlugin(ScrollTrigger);
   const slides = [...root.querySelectorAll('[data-slide]')];
@@ -89,6 +89,43 @@ const showcase = async () => {
       .to(copy(slide), { autoAlpha: 1, y: 0, duration: 0.4 }, '<+=0.3');
   });
   tl.to({}, { duration: 0.4 });
+};
+
+/** Portal tiles: they lean towards the pointer; on touch screens they lean gently by themselves as they pass. */
+const portalTilt = () => {
+  const tiles = document.querySelectorAll('[data-tilt]');
+  if (!tiles.length || reduced()) return;
+  tiles.forEach((tile) => {
+    if (finePointer()) {
+      tile.addEventListener('pointermove', (e) => {
+        const r = tile.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        tile.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+        tile.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`);
+        tile.style.setProperty('--mx', `${((x + 0.5) * 100).toFixed(1)}%`);
+        tile.style.setProperty('--my', `${((y + 0.5) * 100).toFixed(1)}%`);
+      });
+      tile.addEventListener('pointerleave', () => {
+        ['--rx', '--ry', '--mx', '--my'].forEach((v) => tile.style.removeProperty(v));
+      });
+    }
+  });
+  if (!finePointer()) {
+    // Touch: tilt follows the tile's position on screen while scrolling.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      tiles.forEach((tile) => {
+        const r = tile.getBoundingClientRect();
+        const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - innerHeight / 2) / innerHeight));
+        tile.style.setProperty('--rx', `${(p * 8).toFixed(2)}deg`);
+        tile.style.setProperty('--my', `${(50 - p * 40).toFixed(1)}%`);
+      });
+    };
+    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
 };
 
 /** Particle text: sample the wordmark's pixels into dots with a spring back to their place. */
@@ -222,5 +259,6 @@ export const initEffects = () => {
   liquidGlass();
   flashlight();
   showcase();
+  portalTilt();
   particleText();
 };

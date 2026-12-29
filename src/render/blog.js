@@ -6,6 +6,7 @@ import { optimizeImage, imageSrcset } from '../shared/cloudinary.js';
 import { normalizeVideos, normalizeResources } from '../shared/media.js';
 import { profile, links, about } from '../data/content.js';
 import { postPath, rootPath } from '../shared/seo.js';
+import { showcaseHtml } from './pages/parts.js';
 
 /** Picks the thumbnail of a post: its cover image, else the first video that has a thumbnail, else nothing. */
 export function thumbnailOf(post) {
@@ -82,6 +83,24 @@ export const blogVideosHtml = (posts) => {
 </section>`;
 };
 
+/** The newest posts as showcase slides: cover in the window, the post and its first video as links. */
+export const postSlides = (posts) =>
+  posts.slice(0, 4).map((p) => {
+    const video = normalizeVideos(p.videos)[0];
+    return {
+      key: `post-${p.slug}`,
+      title: p.title,
+      meta: p.category || 'Note',
+      summary: p.subtitle || p.excerpt || '',
+      tech: p.tags || [],
+      href: postPath(p.slug),
+      image: p.coverImage ? rootPath(p.coverImage) : '',
+      host: `blog · ${readingTime(p.content)} min read`,
+      primary: 'Read the post',
+      extra: video ? [{ href: video.href, label: 'Watch the video' }] : [],
+    };
+  });
+
 /** The blog list page body. `posts` is every published post, newest first. */
 export const blogPageHtml = (posts) => `
 <section class="page-head container">
@@ -89,6 +108,7 @@ export const blogPageHtml = (posts) => `
   <h1 class="page-head__title">Notes from <em>learning</em> in public.</h1>
   <p class="page-head__lead">What I learned building each project, with screenshots from the real thing and video guides to go deeper. <a class="link-arrow" href="/rss.xml">Follow with RSS</a></p>
 </section>
+${posts.length > 1 ? showcaseHtml(postSlides(posts), { label: 'Latest posts' }) : ''}
 <section class="container blog">
   <div class="blog-tools">
     <label class="sr-only" for="blog-search">Search posts</label>

@@ -330,136 +330,332 @@
   }
 }
 
-/* ── Phones: long home sections fold behind one button each (scripts/fold.js) ── */
-.fold {
-  display: none;
+/* Pinned on phones too: the window on top, the words under it. */
+@media (max-width: 960px) {
+  .showcase.is-pinned .showcase__list {
+    inset: 4.75rem var(--gutter) 3.5rem;
+  }
+
+  .showcase.is-pinned .showcase__slide {
+    align-content: start;
+    gap: 1.1rem;
+  }
+
+  .showcase.is-pinned .showcase__copy {
+    gap: 0.7rem;
+  }
+
+  .showcase.is-pinned .showcase__summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    font-size: 0.95rem;
+  }
+
+  .showcase.is-pinned .showcase__title {
+    font-size: clamp(1.45rem, 6.4vw, 2.2rem);
+  }
+
+  .showcase.is-pinned .showcase__rail {
+    bottom: 1rem;
+  }
 }
 
-.has-folds .fold {
+@media (max-width: 960px) and (max-height: 760px) {
+  .showcase.is-pinned .chips {
+    display: none;
+  }
+}
+
+/* ── Portal tiles: the way into Projects and Blog from the home page ── */
+@property --spin {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.portals__grid {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2rem);
+  perspective: 1400px;
+}
+
+.portal-tile {
+  --rx: 0deg;
+  --ry: 0deg;
+  --mx: 50%;
+  --my: 30%;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  min-height: clamp(26rem, 40vw, 36rem);
+  padding: clamp(1.25rem, 2.4vw, 2rem);
+  overflow: hidden;
+  border-radius: 28px;
+  background: #0b0b0a;
+  color: #f1f0ec;
+  text-decoration: none;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out);
+  box-shadow: 0 40px 80px -50px rgb(0 0 0 / 0.7);
+}
+
+/* A light that runs round the edge. */
+.portal-tile::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--spin), transparent 0 70%, rgb(255 255 255 / 0.9) 82%, transparent 92%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: portal-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+/* The glare that follows the pointer. */
+.portal-tile::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), rgb(255 255 255 / 0.12), transparent 60%),
+    linear-gradient(180deg, rgb(11 11 10 / 0.15) 0%, rgb(11 11 10 / 0.55) 45%, rgb(11 11 10 / 0.96) 100%);
+  pointer-events: none;
+}
+
+@keyframes portal-spin {
+  to { --spin: 360deg; }
+}
+
+.portal-tile__drift {
+  position: absolute;
+  z-index: 0;
+  inset: -20% -10%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  transform: rotate(-12deg) translateZ(-40px);
+  opacity: 0.85;
+}
+
+.portal-tile__col {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  animation: portal-up 38s linear infinite;
+}
+
+.portal-tile__col--1 {
+  animation-name: portal-down;
+  animation-duration: 46s;
+}
+
+.portal-tile__col--2 {
+  animation-duration: 32s;
+}
+
+.portal-tile__col img {
   width: 100%;
-  min-height: 4.75rem;
-  margin-top: var(--s-4);
-  padding: 0.9rem 0.9rem 0.9rem 1.1rem;
-  border: 0;
-  border-radius: 20px;
-  background: var(--fg);
-  color: var(--bg);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--fg) 80%, transparent);
-  transition: transform 0.25s var(--ease-out), border-radius 0.3s var(--ease-out);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 10px;
+  filter: grayscale(1) contrast(1.1) brightness(0.8);
+  transition: filter 0.6s var(--ease-out);
 }
 
-.has-folds .inverse .fold {
-  background: var(--inv-fg, #f1f0ec);
-  color: var(--inv-bg, #0b0b0a);
+.portal-tile:hover .portal-tile__col img,
+.portal-tile:focus-visible .portal-tile__col img {
+  filter: grayscale(0) brightness(0.9);
 }
 
-.has-folds .fold:active {
-  transform: scale(0.98);
+.portal-tile:hover .portal-tile__col {
+  animation-duration: 14s;
 }
 
-.has-folds .fold:focus-visible {
-  outline: 2px solid var(--fg);
-  outline-offset: 3px;
+.portal-tile:hover .portal-tile__col--1 {
+  animation-duration: 18s;
 }
 
-.fold__count {
+@keyframes portal-up {
+  to { transform: translateY(-50%); }
+}
+
+@keyframes portal-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+/* A fine grid and a scan line, like a screen. */
+.portal-tile__grid {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.portal-tile__scan {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 30%;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.07), transparent);
+  animation: portal-scan 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes portal-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(380%); }
+}
+
+.portal-tile > :not(.portal-tile__drift, .portal-tile__grid, .portal-tile__scan) {
+  position: relative;
+  z-index: 4;
+  transform: translateZ(40px);
+}
+
+.portal-tile__top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  color: rgb(241 240 236 / 0.7);
+}
+
+.portal-tile__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.portal-tile__live i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #f1f0ec;
+  animation: portal-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes portal-blink {
+  50% { opacity: 0.2; }
+}
+
+.portal-tile__count {
+  align-self: end;
   display: grid;
-  min-width: 3.1rem;
   font-family: var(--font-display);
   font-stretch: 125%;
   font-weight: 700;
-  font-size: 1.9rem;
-  line-height: 0.9;
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  line-height: 0.85;
   letter-spacing: -0.05em;
 }
 
-.fold__count small {
-  margin-top: 0.2rem;
+.portal-tile__count small {
+  margin-top: 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: rgb(241 240 236 / 0.65);
 }
 
-.fold__count small:empty {
-  display: none;
+.portal-tile__word {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 13.5cqi; /* sized to the tile, so the word always fits on one line */
+  line-height: 0.82;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.fold__text {
+.portal-tile__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.portal-tile__line {
+  font-size: 0.95rem;
+  color: rgb(241 240 236 / 0.75);
+}
+
+.portal-tile__go {
   display: grid;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.fold__label {
-  font-weight: 600;
-  font-size: 1.02rem;
-  letter-spacing: -0.01em;
-}
-
-.fold__hint {
-  font-size: 0.8rem;
-  opacity: 0.62;
-}
-
-.fold__icon {
-  display: grid;
+  flex: none;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 3.4rem;
+  height: 3.4rem;
   border-radius: 50%;
-  background: color-mix(in srgb, currentColor 14%, transparent);
-  transition: transform 0.4s var(--ease-out);
+  background: #f1f0ec;
+  color: #0b0b0a;
+  transition: transform 0.5s var(--ease-out);
 }
 
-.fold[aria-expanded='true'] {
-  border-radius: 20px 20px 8px 8px;
+.portal-tile__go svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 
-.fold[aria-expanded='true'] .fold__icon {
-  transform: rotate(45deg);
+.portal-tile:hover .portal-tile__go {
+  transform: rotate(45deg) scale(1.08);
 }
 
-.fold-body {
-  display: grid;
-  grid-template-rows: 1fr;
+.portal-tile:active {
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) scale(0.985);
 }
 
-.has-folds .fold-body {
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.5s var(--ease-out);
+.portal-tile:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
 }
 
-.has-folds .fold-body > * {
-  min-height: 0;
-  overflow: hidden;
-}
+@media (max-width: 760px) {
+  .portals__grid {
+    grid-template-columns: 1fr;
+  }
 
-.has-folds .fold-body.is-open {
-  grid-template-rows: 1fr;
-}
-
-.has-folds .fold-body.is-open > * {
-  padding-top: var(--s-5);
-}
-
-/* Folded, a section only needs its heading and the button. */
-.has-folds .section-head__lead,
-.has-folds .s-head__lead {
-  display: none;
+  .portal-tile {
+    min-height: 23rem;
+    border-radius: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .has-folds .fold-body {
-    transition: none;
+  .portal-tile,
+  .portal-tile::before,
+  .portal-tile__col,
+  .portal-tile__scan,
+  .portal-tile__live i {
+    animation: none;
+    transform: none;
   }
 }

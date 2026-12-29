@@ -13,7 +13,6 @@ export const ur = {
   // ── header, menu, footer
   Home: 'ہوم',
   Experience: 'تجربہ',
-  'Selected work': 'منتخب کام',
   'See the work': 'کام دیکھیں',
   Pages: 'صفحات',
   Elsewhere: 'دوسری جگہوں پر',

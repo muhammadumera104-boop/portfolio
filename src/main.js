@@ -14,10 +14,9 @@ import { initPalette } from './scripts/palette.js';
 import { initLang } from './scripts/lang.js';
 import { initNavInk, initGallery, initEvidence, initClock, initPageMotion } from './scripts/page-motion.js';
 import { initEffects } from './scripts/effects.js';
-import { initFold } from './scripts/fold.js';
 
 // Each feature starts independently, so one failure can't break the rest of the page.
-const features = [initTheme, initNav, initNavInk, initTerminal, initContactForm, initPathfinder, initHeap, initMoreProjects, initGallery, initEvidence, initClock, initJourney, initPalette, initMotion, initMotionExtras, initPageMotion, initEffects, initFold, initLang];
+const features = [initTheme, initNav, initNavInk, initTerminal, initContactForm, initPathfinder, initHeap, initMoreProjects, initGallery, initEvidence, initClock, initJourney, initPalette, initMotion, initMotionExtras, initPageMotion, initEffects, initLang];
 features.forEach((init) => {
   try {
     init();

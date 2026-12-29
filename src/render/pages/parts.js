@@ -123,3 +123,110 @@ export const ctaBand = ({ lines = ['Let’s build', '<em>something</em> real.'],
     </div>
   </div>
 </section>`;
+
+// ── Showcase ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+/** The four projects shown first, in the order a visitor should meet them. */
+const FEATURED = ['gu-tech-lms', 'souqly', 'siteforge', 'algovisualizer'];
+
+/** Featured projects as showcase slides. */
+export const featuredProjectSlides = () =>
+  FEATURED.map((slug) => allBuiltInProjects().find((p) => p.slug === slug))
+    .filter(Boolean)
+    .map((p) => {
+      const repo = repoUrl(p.githubUrl);
+      const live = p.liveUrl && /^https?:/i.test(p.liveUrl) ? p.liveUrl : '';
+      return {
+        key: p.slug,
+        title: p.title,
+        meta: p.kind || p.category || '',
+        summary: p.summary,
+        tech: p.techStack || [],
+        href: projectPath(p.slug),
+        image: rootPath(p.imageUrl || ''),
+        host: hostOf(live) || (repo ? 'github.com' : 'localhost'),
+        primary: 'Read the case study',
+        extra: [live && { href: live, label: 'Live site' }, repo && { href: repo, label: 'Source' }].filter(Boolean),
+      };
+    });
+
+/**
+ * A browser window pinned to the screen while its slides change as you scroll (scripts/effects.js), on phones and
+ * laptops alike. Without JavaScript, or with reduced motion, the slides are simply listed.
+ */
+export const showcaseHtml = (slides, { label = 'Featured' } = {}) => {
+  const total = String(slides.length).padStart(2, '0');
+  return `
+<div class="showcase" data-showcase aria-label="${esc(label)}">
+  <div class="showcase__stage container">
+    <ol class="showcase__list">
+      ${list(slides, (p, i) => `
+      <li class="showcase__slide" data-slide>
+        <article class="showcase__copy" aria-labelledby="show-${esc(p.key)}">
+          <p class="label showcase__meta"><span>${String(i + 1).padStart(2, '0')} / ${total}</span><span>${esc(p.meta)}</span></p>
+          <h3 class="showcase__title" id="show-${esc(p.key)}">${esc(p.title)}</h3>
+          <p class="showcase__summary">${esc(p.summary)}</p>
+          ${p.tech?.length ? `<ul class="chips" aria-label="Technologies">${list(p.tech.slice(0, 5), (t) => `<li class="chip">${esc(t)}</li>`)}</ul>` : ''}
+          <p class="showcase__links">
+            <a class="btn btn--ink btn--sm" href="${esc(p.href)}">${esc(p.primary)} <span class="btn__disc">${arrow('right')}</span></a>
+            ${list(p.extra || [], (l) => external(l.href, `${esc(l.label)} ${arrow('ne')}`, 'link-arrow'))}
+          </p>
+        </article>
+        <a class="showcase__window" href="${esc(p.href)}" tabindex="-1" aria-hidden="true">
+          <span class="showcase__bar"><i></i><i></i><i></i><span>${esc(p.host)}</span></span>
+          <span class="showcase__shot">${p.image ? `<img src="${esc(p.image)}" alt="" width="960" height="600" loading="lazy" decoding="async">` : ''}</span>
+        </a>
+      </li>`)}
+    </ol>
+    <p class="showcase__rail" aria-hidden="true"><span data-showcase-num>01</span> / ${total} <span class="showcase__progress"><i data-showcase-bar></i></span></p>
+  </div>
+</div>`;
+};
+
+// ── Portal tiles (home) ─────────────────────────────────────────────────────────────────────────────────────────
+
+/** Three columns of pictures that drift in opposite directions inside a tile. Pictures repeat to fill the loop. */
+const drift = (images) => {
+  const cols = [0, 1, 2].map((c) => images.filter((_, i) => i % 3 === c));
+  return `<span class="portal-tile__drift" aria-hidden="true">${list(cols, (col, c) => {
+    const pics = col.length ? col : images;
+    const run = list([...pics, ...pics], (src) => `<img src="${esc(src)}" alt="" width="480" height="300" loading="lazy" decoding="async">`);
+    return `<span class="portal-tile__col portal-tile__col--${c}">${run}</span>`;
+  })}</span>`;
+};
+
+/** The home page's way into the work and the writing: one tile each, alive with their own pictures. */
+export const portalTiles = ({ posts = [] } = {}) => {
+  const all = allBuiltInProjects();
+  const projectImages = [...new Set(all.map((p) => p.imageUrl).filter(Boolean))].map(rootPath);
+  const postImages = [...new Set(posts.map((p) => p.coverImage).filter(Boolean))].map(rootPath);
+  const videos = posts.reduce((n, p) => n + (p.videos?.length || 0), 0);
+  const tile = ({ href, index, word, count, unit, line, images, id }) => `
+  <a class="portal-tile" href="${href}" data-tilt aria-labelledby="${id}">
+    ${drift(images)}
+    <span class="portal-tile__grid" aria-hidden="true"></span>
+    <span class="portal-tile__scan" aria-hidden="true"></span>
+    <span class="portal-tile__top label"><span>(${index})</span><span class="portal-tile__live"><i></i>Live index</span></span>
+    <span class="portal-tile__count" aria-hidden="true">${String(count).padStart(2, '0')}<small>${unit}</small></span>
+    <span class="portal-tile__word" id="${id}">${word}</span>
+    <span class="portal-tile__foot"><span class="portal-tile__line">${line}</span><span class="portal-tile__go">${arrow('ne')}</span></span>
+  </a>`;
+  return `
+<section class="section portals" id="projects" aria-labelledby="portals-title">
+  <div class="container">
+    <h2 class="sr-only" id="portals-title">Projects and blog</h2>
+    <div class="portals__grid">
+      ${tile({ href: '/projects/', index: '01', word: 'Projects', count: all.length, unit: 'projects', line: 'Case studies, live sites and source code', images: projectImages, id: 'portal-projects' })}
+      ${tile({ href: '/blog/', index: '02', word: 'Blog', count: posts.length, unit: `posts · ${videos} videos`, line: 'Notes with real screenshots and video guides', images: postImages, id: 'portal-blog' })}
+    </div>
+  </div>
+</section>`;
+};

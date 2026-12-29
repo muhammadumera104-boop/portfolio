@@ -10,7 +10,7 @@ import { certificatesSection } from '../sections/certificates.js';
 import { testimonialsSection } from '../sections/testimonials.js';
 import { contactSection, timelineRows, recognitionItems } from '../sections/closing.js';
 import { projectPath } from '../../shared/seo.js';
-import { pageHero, sectionHead, portrait, ctaBand, allBuiltInProjects, projectGrid, eyebrow } from './parts.js';
+import { pageHero, sectionHead, portrait, ctaBand, allBuiltInProjects, projectGrid, eyebrow, showcaseHtml, featuredProjectSlides } from './parts.js';
 
 // ── About ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -178,8 +178,15 @@ ${pageHero({
   lead: 'Full-stack platforms, browser apps and small systems in C, C++ and Python. Each has a case study: the problem, how it is built, what went wrong and how it was tested.',
   meta: `<p class="p-hero__stat label" data-hero-fade><span data-work-count>${items.length}</span> projects · ${cats.length} categories</p>`,
 })}
-<section class="section gallery" aria-label="Project gallery" data-gallery>
+<section class="section featured-work" aria-labelledby="featured-title">
   <div class="container">
+    ${sectionHead({ index: '01', label: 'Featured', id: 'featured-title', lines: ['Four to', '<em>start with.</em>'], lead: 'Scroll through the window: each one opens its case study, live site and source.' })}
+  </div>
+  ${showcaseHtml(featuredProjectSlides(), { label: 'Featured projects' })}
+</section>
+<section class="section gallery" aria-labelledby="all-work-title" data-gallery>
+  <div class="container">
+    ${sectionHead({ index: '02', label: 'Everything', id: 'all-work-title', lines: [`All ${items.length}`, '<em>projects.</em>'] })}
     <div class="gallery__tools">
       <div class="gallery__filters" role="group" aria-label="Filter by category">
         <button type="button" class="filter is-active" data-filter="" aria-pressed="true">All</button>
