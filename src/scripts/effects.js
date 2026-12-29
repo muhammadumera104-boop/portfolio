@@ -1,0 +1,208 @@
+// Four signature effects, all in black and white:
+//  - liquid glass: the header pills catch a soft highlight that follows the pointer;
+//  - flashlight: on the dark statement, the pointer is a torch that reveals the code underneath;
+//  - portal zoom: on the home page a small window onto the first project opens to fill the screen as you scroll;
+//  - particle text: the footer wordmark is drawn as dust that scatters from the pointer and settles back.
+// Each one is decoration over real markup: without JavaScript, or with reduced motion, the page reads the same.
+// GSAP is loaded only where the portal exists (the home page), so blog and case-study pages stay light.
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+/** Liquid glass: each pill gets --gx/--gy, where its specular highlight sits. */
+const liquidGlass = () => {
+  if (!finePointer()) return;
+  document.querySelectorAll('.logo, .site-nav__list, .site-header__actions .icon-btn').forEach((el) => {
+    el.classList.add('glass');
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--gx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--gy', `${e.clientY - r.top}px`);
+    });
+  });
+};
+
+/** Flashlight: the statement's hidden code layer shows only inside a circle around the pointer. */
+const flashlight = () => {
+  const section = document.querySelector('[data-torch]');
+  if (!section || !finePointer() || reduced()) return;
+  let frame = 0;
+  let x = 0;
+  let y = 0;
+  const paint = () => {
+    frame = 0;
+    section.style.setProperty('--tx', `${x}px`);
+    section.style.setProperty('--ty', `${y}px`);
+  };
+  section.addEventListener('pointermove', (e) => {
+    const r = section.getBoundingClientRect();
+    x = e.clientX - r.left;
+    y = e.clientY - r.top;
+    section.classList.add('is-lit');
+    if (!frame) frame = requestAnimationFrame(paint);
+  });
+  section.addEventListener('pointerleave', () => section.classList.remove('is-lit'));
+};
+
+/** Portal zoom: pin the stage and open the window from a card to the whole viewport. */
+const portalZoom = async () => {
+  const portal = document.querySelector('[data-portal]');
+  if (!portal || reduced()) return;
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')]);
+  gsap.registerPlugin(ScrollTrigger);
+  portal.classList.add('is-live');
+  const media = portal.querySelector('.portal__media');
+  const img = portal.querySelector('.portal__media img');
+  const left = portal.querySelector('.portal__word--l');
+  const right = portal.querySelector('.portal__word--r');
+  const hint = portal.querySelector('.portal__hint');
+  const mm = gsap.matchMedia();
+  mm.add({ wide: '(min-width: 761px)', narrow: '(max-width: 760px)' }, ({ conditions }) => {
+    const start = conditions.wide ? 'inset(27% 35% 27% 35% round 22px)' : 'inset(31% 14% 31% 14% round 18px)';
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: portal, start: 'top top', end: '+=140%', scrub: 0.6, pin: true, anticipatePin: 1 },
+    });
+    tl.fromTo(media, { clipPath: start }, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, 0)
+      .fromTo(img, { scale: 1.3 }, { scale: 1 }, 0)
+      .to(left, conditions.wide ? { xPercent: -140, autoAlpha: 0 } : { yPercent: -160, autoAlpha: 0 }, 0)
+      .to(right, conditions.wide ? { xPercent: 140, autoAlpha: 0 } : { yPercent: 160, autoAlpha: 0 }, 0)
+      .to(hint, { autoAlpha: 0, duration: 0.25 }, 0)
+      .fromTo(portal.querySelector('.portal__veil'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 0.65);
+    return () => tl.kill();
+  });
+};
+
+/** Particle text: sample the wordmark's pixels into dots with a spring back to their place. */
+const particleText = () => {
+  const word = document.querySelector('.site-footer__wordmark');
+  if (!word || reduced() || !('IntersectionObserver' in window)) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'site-footer__dust';
+  canvas.setAttribute('aria-hidden', 'true');
+  word.append(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0;
+  let h = 0;
+  let px; let py; let hx; let hy; let vx; let vy;
+  let count = 0;
+  let colour = '#fff';
+  const mouse = { x: -1e4, y: -1e4 };
+  let running = false;
+  let visible = false;
+
+  const build = () => {
+    const rect = word.getBoundingClientRect();
+    w = Math.round(rect.width);
+    h = Math.round(rect.height);
+    if (!w || !h) return;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    const cs = getComputedStyle(word);
+    colour = cs.color;
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    if ('fontStretch' in o) o.fontStretch = 'expanded';
+    o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    o.textAlign = 'center';
+    o.textBaseline = 'alphabetic';
+    o.fillStyle = '#000';
+    const text = word.firstChild?.textContent?.trim().toUpperCase() || 'UMER RIZWAN';
+    // Sit the sampled text where CSS puts the real glyphs: centred in the content box, on the same baseline.
+    const fs = parseFloat(cs.fontSize);
+    const pt = parseFloat(cs.paddingTop) || 0;
+    const m = o.measureText(text);
+    const asc = m.fontBoundingBoxAscent ?? m.actualBoundingBoxAscent;
+    const desc = m.fontBoundingBoxDescent ?? m.actualBoundingBoxDescent;
+    const lh = parseFloat(cs.lineHeight) || fs * 0.78;
+    const pl = parseFloat(cs.paddingLeft) || 0;
+    const pr = parseFloat(cs.paddingRight) || 0;
+    o.fillText(text, pl + (w - pl - pr) / 2, pt + (lh - (asc + desc)) / 2 + asc);
+
+    const data = o.getImageData(0, 0, w, h).data;
+    const gap = w < 600 ? 3 : 4;
+    const pts = [];
+    for (let y = 0; y < h; y += gap) {
+      for (let x = 0; x < w; x += gap) if (data[(y * w + x) * 4 + 3] > 128) pts.push(x, y);
+    }
+    count = pts.length / 2;
+    hx = new Float32Array(count); hy = new Float32Array(count);
+    px = new Float32Array(count); py = new Float32Array(count);
+    vx = new Float32Array(count); vy = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      hx[i] = pts[i * 2];
+      hy[i] = pts[i * 2 + 1];
+      // Start as a loose cloud, so the name assembles the first time it is seen.
+      px[i] = Math.random() * w;
+      py[i] = h + Math.random() * h * 0.8;
+    }
+    word.classList.add('is-dust');
+  };
+
+  const R = 90;
+  const tick = () => {
+    if (!running) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = colour;
+    let energy = 0;
+    for (let i = 0; i < count; i++) {
+      const dx = px[i] - mouse.x;
+      const dy = py[i] - mouse.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < R * R) {
+        const d = Math.sqrt(d2) || 1;
+        const f = (1 - d / R) * 6;
+        vx[i] += (dx / d) * f;
+        vy[i] += (dy / d) * f;
+      }
+      vx[i] = (vx[i] + (hx[i] - px[i]) * 0.045) * 0.86;
+      vy[i] = (vy[i] + (hy[i] - py[i]) * 0.045) * 0.86;
+      px[i] += vx[i];
+      py[i] += vy[i];
+      energy += Math.abs(vx[i]) + Math.abs(vy[i]);
+      ctx.fillRect(px[i], py[i], 2, 2);
+    }
+    // Stop drawing once everything has settled and nothing is pushing it.
+    if (energy / (count || 1) < 0.01 && mouse.x < -1e3) { running = false; return; }
+    requestAnimationFrame(tick);
+  };
+  const wake = () => { if (!running && visible) { running = true; requestAnimationFrame(tick); } };
+
+  word.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    wake();
+  });
+  word.addEventListener('pointerleave', () => { mouse.x = -1e4; mouse.y = -1e4; wake(); });
+
+  let built = false;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !built) { built = true; document.fonts.ready.then(() => { build(); wake(); }); } else wake();
+  }, { threshold: 0.2 }).observe(word);
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (built && Math.round(word.getBoundingClientRect().width) !== w) { build(); for (let i = 0; i < count; i++) { px[i] = hx[i]; py[i] = hy[i]; } wake(); } }, 200);
+  });
+  // The theme toggle changes the wordmark colour.
+  new MutationObserver(() => { colour = getComputedStyle(word).color; wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+};
+
+export const initEffects = () => {
+  liquidGlass();
+  flashlight();
+  portalZoom();
+  particleText();
+};

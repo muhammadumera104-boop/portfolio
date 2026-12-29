@@ -1,0 +1,235 @@
+/* Signature effects (scripts/effects.js): liquid glass, flashlight, portal zoom, particle text.
+   Everything here is monochrome and sits on top of markup that already reads well without it. */
+
+/* ── Liquid glass: header pills ─────────────────────────────── */
+.logo,
+.site-nav__list,
+.site-header__actions .icon-btn {
+  background: color-mix(in srgb, var(--bg) 48%, transparent);
+  backdrop-filter: blur(18px) saturate(1.7) contrast(1.04);
+  -webkit-backdrop-filter: blur(18px) saturate(1.7) contrast(1.04);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    inset 0 -1px 0 color-mix(in srgb, var(--fg) 8%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--fg) 9%, transparent),
+    0 10px 30px -16px color-mix(in srgb, var(--fg) 45%, transparent);
+}
+
+[data-theme='dark'] .logo,
+[data-theme='dark'] .site-nav__list,
+[data-theme='dark'] .site-header__actions .icon-btn {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #fff 9%, transparent),
+    0 10px 30px -16px #000;
+}
+
+.glass {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The specular highlight that follows the pointer across each pill. */
+.glass::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(90px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, #fff 55%, transparent), transparent 70%);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.glass:hover::after {
+  opacity: 1;
+}
+
+[data-theme='dark'] .glass::after {
+  background: radial-gradient(90px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, #fff 14%, transparent), transparent 70%);
+}
+
+/* ── Flashlight: the statement hides code under the dark ───── */
+.statement {
+  position: relative;
+  overflow: hidden;
+}
+
+.statement__inner {
+  position: relative;
+  z-index: 1;
+}
+
+.statement__torch {
+  position: absolute;
+  inset: -2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.35rem 2.2rem;
+  padding: 2rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.9vw, 0.9rem);
+  line-height: 1.9;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--inv-fg, #fff) 55%, transparent);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  -webkit-mask-image: radial-gradient(200px circle at var(--tx, 50%) var(--ty, 50%), #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 100%);
+  mask-image: radial-gradient(200px circle at var(--tx, 50%) var(--ty, 50%), #000 0%, rgb(0 0 0 / 0.45) 45%, transparent 100%);
+  transition: opacity 0.5s var(--ease-out);
+}
+
+/* The torch's own light, so the words it passes over glow a little too. */
+.statement::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(320px circle at var(--tx, 50%) var(--ty, 50%), rgb(255 255 255 / 0.09), transparent 70%);
+  transition: opacity 0.5s var(--ease-out);
+}
+
+.statement.is-lit .statement__torch,
+.statement.is-lit::after {
+  opacity: 1;
+}
+
+.statement.is-lit {
+  cursor: none;
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .statement__torch {
+    display: none;
+  }
+}
+
+/* ── Portal zoom: a window that opens to the whole screen ──── */
+.portal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  min-height: 32rem;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.portal__media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: inset(27% 35% 27% 35% round 22px);
+  background: var(--fg);
+}
+
+.portal__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.portal__veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent 30%, rgb(0 0 0 / 0.55));
+}
+
+.portal__word {
+  position: absolute;
+  top: 50%;
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: clamp(3rem, 6.6vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+  translate: 0 -50%;
+  color: var(--fg);
+}
+
+.portal__word em {
+  font-style: normal;
+  color: var(--fg-muted);
+}
+
+.portal__word--l {
+  right: calc(65% + 1.5vw);
+}
+
+.portal__word--r {
+  left: calc(65% + 1.5vw);
+}
+
+.portal__hint {
+  position: absolute;
+  bottom: clamp(1.5rem, 5vh, 3rem);
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+
+@media (max-width: 760px) {
+  .portal {
+    height: 88svh;
+  }
+
+  .portal__media {
+    clip-path: inset(31% 14% 31% 14% round 18px);
+  }
+
+  .portal__word {
+    left: 50%;
+    right: auto;
+    font-size: clamp(2.6rem, 15vw, 4.5rem);
+    translate: -50% 0;
+  }
+
+  .portal__word--l {
+    top: auto;
+    bottom: calc(69% + 0.75rem);
+  }
+
+  .portal__word--r {
+    top: calc(69% + 0.75rem);
+  }
+}
+
+/* Without the scroll animation the window simply stays a framed picture. */
+@media (prefers-reduced-motion: reduce) {
+  .portal {
+    height: auto;
+    min-height: 0;
+    padding-block: var(--section-y);
+  }
+}
+
+/* ── Particle text: the footer wordmark as dust ────────────── */
+.site-footer__wordmark {
+  position: relative;
+}
+
+.site-footer__wordmark.is-dust {
+  color: transparent;
+}
+
+.site-footer__dust {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}

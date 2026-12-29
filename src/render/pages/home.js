@@ -53,9 +53,35 @@ const hero = () => `
   </div>
 </div>`;
 
+// What the flashlight finds under the statement: the same path the text describes, in code. C, then C++, then
+// Python, then the web.
+const TORCH_LINES = [
+  '#include <stdio.h>', 'int main(void) {', '    printf("hello, world\\n");', '    return 0;', '}',
+  'class Shape {', '  public:', '    virtual double area() const = 0;', '};',
+  'void *block = malloc(64);', 'free(block);  /* coalesce neighbours */',
+  'def bfs(grid, start):', '    queue = deque([start])', '    while queue:', '        node = queue.popleft()',
+  'heapq.heappush(frontier, (cost + h(n), n))',
+  "const res = await fetch('/api/contact', { method: 'POST' });", 'export const initTheme = () => { /* … */ };',
+  'SELECT * FROM courses WHERE teacher_id = auth.uid();',
+];
+const torchCode = Array.from({ length: 4 }, () => TORCH_LINES.map((l) => `<span>${esc(l)}</span>`).join('')).join('');
+
+/** The portal: a window onto the first project that opens to the full screen as you scroll (scripts/effects.js). */
+const portal = () => `
+<section class="portal" aria-label="Step inside the work" data-portal>
+  <div class="portal__media">
+    <img src="/images/projects/algovisualizer-maze.webp" alt="" width="2133" height="1333" loading="lazy" decoding="async">
+    <div class="portal__veil"></div>
+  </div>
+  <p class="portal__word portal__word--l" aria-hidden="true">Step</p>
+  <p class="portal__word portal__word--r" aria-hidden="true"><em>inside.</em></p>
+  <p class="portal__hint label" aria-hidden="true">Four projects, one at a time</p>
+</section>`;
+
 /** The statement. Every word is its own span; scripts/motion.js fills them in reading order as the section scrolls. */
 const statement = () => `
-<section class="statement inverse" aria-labelledby="statement-title">
+<section class="statement inverse" aria-labelledby="statement-title" data-torch>
+  <div class="statement__torch" aria-hidden="true">${torchCode}</div>
   <div class="container statement__inner">
     <h2 class="sr-only" id="statement-title">How I learn</h2>
     <p class="statement__text" data-fill>${manifesto.text.split(' ').map((w) => `<span class="w">${esc(w)}</span>`).join(' ')}</p>
@@ -153,6 +179,7 @@ const educationPreview = () => `
 export const renderHome = () => `
 ${hero()}
 ${statement()}
+${portal()}
 ${work()}
 ${skillsPreview()}
 ${journeyPreview()}

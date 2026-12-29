@@ -8,11 +8,12 @@ import { initNav } from '../scripts/nav.js';
 import { initPalette } from '../scripts/palette.js';
 import { initLang } from '../scripts/lang.js';
 import { initNavInk, initPageMotion } from '../scripts/page-motion.js';
+import { initEffects } from '../scripts/effects.js';
 
 /** Returns the <main> element to render into. */
 export function mountShell({ current = BLOG_PATH } = {}) {
   if (!document.getElementById('main')) document.body.insertAdjacentHTML('afterbegin', shellHtml({ current }));
-  [initTheme, initNav, initNavInk, initPalette, initLang, initPageMotion].forEach((init) => {
+  [initTheme, initNav, initNavInk, initPalette, initLang, initPageMotion, initEffects].forEach((init) => {
     try {
       init();
     } catch (error) {
