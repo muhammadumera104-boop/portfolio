@@ -242,7 +242,6 @@ export const webProjects = [
     techStack: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Tailwind CSS', 'Vercel'],
     imageUrl: 'images/projects/covers/erp-multi-tenant.webp',
     liveUrl: 'https://erp-multi-tenant-system.vercel.app/welcome',
-    githubUrl: 'https://github.com/muhammadumera104-boop/erp-multi-tenant-system',
     featured: true,
     displayOrder: 1,
   },
@@ -684,9 +683,10 @@ export const education = [
 // version is used instead, so you normally never edit this by hand. open: true shows "Open to internships".
 export const availability = { open: true, text: '' };
 
-// The fixed CV file behind the "Download CV (PDF)" buttons: your own résumé PDF, kept in public/cv/.
-// (build/make-cv.mjs can generate a CV from the site data instead, but it would write a different file name.)
-export const cv = { file: 'M_Umer_Resume.pdf', path: '/cv/M_Umer_Resume.pdf' };
+// The fixed CV file behind the "Download CV (PDF)" buttons, made from the site data by `npm run cv`
+// (build/make-cv.mjs), so it always lists the same projects as the site. Run it again after changing the data.
+// The older hand-made résumé is still in public/cv/M_Umer_Resume.pdf; point this back at it to serve that one.
+export const cv = { file: 'Muhammad-Umer-Rizwan-CV.pdf', path: '/cv/Muhammad-Umer-Rizwan-CV.pdf' };
 
 // The "Now" section: what I am building and learning this month (see render/sections/now.js).
 // This is the starting content. After the first save in the admin dashboard (Now tab) the dashboard's version is used,

@@ -13,7 +13,8 @@ export function signParams(params, secret) {
   return createHash('sha1').update(toSign + secret).digest('hex');
 }
 
-const FOLDER = /^[a-z0-9][a-z0-9_/-]{0,39}$/i;
+// Only the folders the admin dashboard uploads to (src/firebase/admin-api.js).
+const FOLDER = /^portfolio\/(blog|projects|videos)$/;
 
 export function createUploadSignature({ folder = 'portfolio/blog', env = process.env, now = Date.now() }) {
   const { CLOUDINARY_CLOUD_NAME: cloudName, CLOUDINARY_API_KEY: apiKey, CLOUDINARY_API_SECRET: secret } = env;

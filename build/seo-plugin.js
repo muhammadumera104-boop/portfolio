@@ -18,6 +18,7 @@ import { searchIndex } from '../src/shared/palette.js';
 import { SITE, absoluteUrl, blogJsonLd, homeJsonLd, pageJsonLd, postJsonLd, postPath, projectJsonLd, projectPath, snippet, socialImage } from '../src/shared/seo.js';
 import { isCloudinaryUrl } from '../src/shared/cloudinary.js';
 import { builtInPosts, mergeBuiltInPosts } from '../src/data/posts.js';
+import { UNLISTED } from '../src/render/pages/parts.js';
 import { projects as builtInProjects, webProjects, withBuiltInProjectDefaults, introVideo } from '../src/data/content.js';
 import { buildSeed } from '../src/data/seed.js';
 import { makeExcerpt, newestFirst, relatedPosts, toDate } from '../src/shared/utils.js';
@@ -65,6 +66,9 @@ export const PAGE_SEO = {
     description: 'Get in touch with Muhammad Umer Rizwan (Umer Lakhani) about software engineering or frontend internships and collaboration. Messages go straight to his inbox.',
   },
 };
+
+// Projects taken off the list (parts.js UNLISTED) keep their pages for old links, but stay out of search.
+const listed = (p) => !UNLISTED.has(p.slug);
 
 /** Up to three other projects for a case study: the same category first, then the next ones in order. */
 export function relatedProjects(project, all, count = 3) {
@@ -121,11 +125,11 @@ export function seoPlugin() {
     const common = { siteUrl, image, imageAlt: DEFAULT_IMAGE.alt, imageSize: DEFAULT_IMAGE, ...tracking() };
     const page = PAGE_SEO[key];
     if (page) {
-      const items = page.path === '/projects/' ? projects.map((p) => ({ name: p.title, url: projectPath(p.slug) })) : [];
+      const items = page.path === '/projects/' ? projects.filter(listed).map((p) => ({ name: p.title, url: projectPath(p.slug) })) : [];
       return headBlock({ ...common, title: page.title, description: page.description, path: page.path, jsonLd: pageJsonLd(siteUrl, { path: page.path, name: page.title, description: page.description, type: page.type, items }) });
     }
     if (name === 'index.html') {
-      const items = projects.map((p) => ({ name: p.title, url: projectPath(p.slug) }));
+      const items = projects.filter(listed).map((p) => ({ name: p.title, url: projectPath(p.slug) }));
       return headBlock({ ...common, ...resolveSeo(seo, HOME), path: '/', jsonLd: homeJsonLd(siteUrl, { projects: items, video: introVideo }) });
     }
     if (name === 'blog.html') return headBlock({ ...common, ...BLOG, path: '/blog/', jsonLd: blogJsonLd(siteUrl, []) });
@@ -344,11 +348,12 @@ export function seoPlugin() {
             imageAlt: project.imageUrl ? `Preview of the ${project.title} project` : DEFAULT_IMAGE.alt,
             imageSize: !project.imageUrl || project.imageUrl.startsWith('images/projects/') || isCloudinaryUrl(project.imageUrl) ? DEFAULT_IMAGE : undefined,
             type: 'website',
+            ...(listed(project) ? {} : { robots: 'noindex, follow' }),
             jsonLd: projectJsonLd({ siteUrl, project, description }),
             ...tracking(),
           }),
         );
-        page = swap(page, 'shell', shellHtml({ current: '/projects/', inner: projectPageHtml(project, { others: relatedProjects(project, projects.map(galleryItem)) }) }));
+        page = swap(page, 'shell', shellHtml({ current: '/projects/', inner: projectPageHtml(project, { others: relatedProjects(project, projects.filter(listed).map(galleryItem)) }) }));
         await mkdir(resolve(outDir, 'projects', project.slug), { recursive: true });
         await writeFile(resolve(outDir, 'projects', project.slug, 'index.html'), page);
       }
@@ -359,13 +364,13 @@ export function seoPlugin() {
         ...Object.values(PAGE_SEO).map((p) => ({ path: p.path, lastmod: now })),
         { path: '/blog/', lastmod: posts[0] ? toDate(posts[0].updatedAt) || toDate(posts[0].createdAt) : now },
         ...posts.map((p) => ({ path: postPath(p.slug), lastmod: toDate(p.updatedAt) || toDate(p.createdAt) })),
-        ...projects.map((p) => ({ path: projectPath(p.slug), lastmod: toDate(p.updatedAt) || now })),
+        ...projects.filter(listed).map((p) => ({ path: projectPath(p.slug), lastmod: toDate(p.updatedAt) || now })),
       ];
       await writeFile(resolve(outDir, 'sitemap.xml'), sitemapXml(siteUrl, entries));
       await writeFile(resolve(outDir, 'robots.txt'), robotsTxt(siteUrl));
       await writeFile(resolve(outDir, 'rss.xml'), rssXml(siteUrl, posts));
       // The Ctrl/Cmd+K palette downloads this small file the first time it opens (see scripts/palette.js).
-      await writeFile(resolve(outDir, 'search-index.json'), JSON.stringify(searchIndex({ projects, posts })));
+      await writeFile(resolve(outDir, 'search-index.json'), JSON.stringify(searchIndex({ projects: projects.filter(listed), posts })));
       console.log(`[seo] wrote ${posts.length + projects.length + 1} prerendered pages, sitemap.xml, robots.txt, rss.xml and search-index.json for ${siteUrl}`);
     },
   };

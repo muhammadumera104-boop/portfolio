@@ -128,14 +128,14 @@ describe('structured data for projects and the home page', () => {
 describe('analytics, Bing and noindex', () => {
   it('adds Google Analytics 4 with IP anonymisation only for a valid measurement id', () => {
     expect(analyticsSnippet('G-ABCD1234')).toContain('googletagmanager.com/gtag/js?id=G-ABCD1234');
-    expect(analyticsSnippet('G-ABCD1234')).toContain('anonymize_ip:true');
+    expect(analyticsSnippet('G-ABCD1234')).toContain('src="/gtag-init.js" data-id="G-ABCD1234"');
     for (const bad of ['', undefined, 'UA-1234-1', 'G-', "G-X'];alert(1);//", 'g-abcd1234']) expect(analyticsSnippet(bad), String(bad)).toBe('');
   });
   it('adds the Bing and Google verification tags and analytics to the head when configured', () => {
     const html = headBlock({ siteUrl: SITE, title: 'T', description: 'D', path: '/', bing: 'BING123', verification: 'GOOG456', analyticsId: 'G-ABCD1234' });
     expect(html).toContain('<meta name="msvalidate.01" content="BING123">');
     expect(html).toContain('<meta name="google-site-verification" content="GOOG456">');
-    expect(html).toContain('gtag(');
+    expect(html).toContain('gtag');
     const plain = headBlock({ siteUrl: SITE, title: 'T', description: 'D', path: '/' });
     expect(plain).not.toContain('msvalidate');
     expect(plain).not.toContain('gtag');

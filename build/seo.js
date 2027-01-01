@@ -21,7 +21,7 @@ const GA_ID = /^G-[A-Z0-9]{4,20}$/;
 export const analyticsSnippet = (id) =>
   GA_ID.test(String(id || ''))
     ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${id}"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${id}',{anonymize_ip:true});</script>`
+  <script src="/gtag-init.js" data-id="${id}"></script>`
     : '';
 
 /** True for "1", "true" or "yes" (any capitals): how the VITE_VERCEL_ANALYTICS switch is read. */
@@ -34,7 +34,7 @@ export const isOn = (value) => /^(1|true|yes)$/i.test(String(value ?? '').trim()
  * so the content security policy needs no extra host. It is never added to the admin page.
  */
 export const vercelAnalyticsSnippet = (enabled) =>
-  enabled ? '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>\n  <script defer src="/_vercel/insights/script.js"></script>' : '';
+  enabled ? '<script defer src="/_vercel/insights/script.js"></script>' : ''; // no inline queue stub: the CSP allows no inline scripts
 
 const tag = (name, content) => (content ? `<meta name="${name}" content="${esc(content)}">` : '');
 const prop = (name, content) => (content ? `<meta property="${name}" content="${esc(content)}">` : '');

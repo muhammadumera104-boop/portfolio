@@ -1,6 +1,8 @@
 // The CV as a small standalone HTML page, built from src/data/content.js only (nothing is typed twice or invented).
-// `npm run cv` prints it to public/cv/Muhammad-Umer-Rizwan-CV.pdf, the fixed file behind the "Download CV (PDF)" button.
-import { cv, profile, links, about, education, skills, projects, webProjects, featuredRepos, certificates, achievements, recognition } from '../data/content.js';
+// `npm run cv` prints it to public/cv/<cv.file>, the fixed file behind the "Download CV (PDF)" button.
+import { cv, profile, links, about, education, skills, certificates, achievements, recognition } from '../data/content.js';
+import { listedProjects } from './pages/parts.js';
+import { repoUrl } from '../shared/utils.js';
 import { cleanCertificates, cleanAchievements, formatDate } from '../shared/credentials.js';
 import { esc, list } from './util.js';
 
@@ -8,19 +10,16 @@ export const CV_FILE = cv.file;
 export const CV_PATH = cv.path;
 
 const bare = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-const CASE_STUDY_BASE = 'https://github.com/muhammadumera104-boop/portfolio/tree/main/case-studies';
-
-/** The projects shown on the CV: the three case studies, then the biggest builds, then a one-line list of the rest. */
+/** The projects on the CV: the same finished projects, in the same order, as the Projects page. */
 export function cvProjects() {
-  const lms = webProjects.find((p) => p.slug === 'gu-tech-lms');
-  const mindbridge = featuredRepos.find((r) => r.name === 'digital-well-being');
-  const main = [
-    ...projects.map((p) => ({ title: p.title, meta: p.kind, text: p.summary, url: p.repo || `${CASE_STUDY_BASE}/${p.id}` })),
-    lms && { title: lms.title, meta: lms.kind, text: lms.summary, url: lms.githubUrl },
-    mindbridge && { title: mindbridge.title, meta: mindbridge.language, text: mindbridge.text, url: mindbridge.url },
-  ].filter(Boolean);
-  const also = webProjects.filter((p) => p.slug !== 'gu-tech-lms').map((p) => p.title.split(' — ')[0]);
-  return { main, also };
+  const main = listedProjects().map((p) => ({
+    title: p.title,
+    meta: p.kind,
+    text: p.summary,
+    // The public source when there is one, otherwise the live site.
+    url: repoUrl(p.githubUrl) || (/^https:\/\//.test(p.liveUrl || '') ? p.liveUrl : ''),
+  }));
+  return { main, also: [] };
 }
 
 export function cvHtml(siteUrl = '') {
@@ -47,8 +46,8 @@ export function cvHtml(siteUrl = '') {
   .role { margin: 4px 0 0; font-size: 11pt; font-weight: 600; color: #c2341f; }
   .contact { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 14px; color: #333; font-size: 9pt; }
   header { padding-bottom: 8px; border-bottom: 2px solid #1a1a1a; }
-  section { margin-top: 11px; break-inside: avoid-page; }
-  h2 { margin: 0 0 4px; font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: #c2341f; }
+  section { margin-top: 11px; }
+  h2 { break-after: avoid; margin: 0 0 4px; font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: #c2341f; }
   p { margin: 0; }
   .row { display: flex; justify-content: space-between; gap: 12px; }
   .row b { font-weight: 650; }
@@ -57,8 +56,7 @@ export function cvHtml(siteUrl = '') {
   .item:first-of-type { margin-top: 0; }
   .link { color: #444; font-size: 8.6pt; word-break: break-all; }
   ul.skills { margin: 0; padding: 0; list-style: none; }
-  ul.skills li { margin: 1px 0; }
-  ul.skills b { display: inline-block; min-width: 128px; }
+  ul.skills li { display: grid; grid-template-columns: 190px 1fr; gap: 10px; margin: 1px 0; }
 </style>
 </head>
 <body>

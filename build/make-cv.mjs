@@ -1,6 +1,6 @@
 // Makes the fixed CV file: node build/make-cv.mjs   (or: npm run cv)
 //
-// It renders the CV from src/data/content.js (see src/render/cv.js) and prints it to public/cv/Muhammad-Umer-Rizwan-CV.pdf
+// It renders the CV from src/data/content.js (see src/render/cv.js) and prints it to public/cv/<cv.file from content.js>
 // with the Chrome or Edge that is already on your computer, so no extra package is needed. Run it again after you change
 // your education, skills, projects or certificates, then commit the new PDF. The download button always serves this file.
 import { execFileSync } from 'node:child_process';

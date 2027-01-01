@@ -1,5 +1,6 @@
 import { about, profile, ticker, skills } from '../../data/content.js';
 import { esc, list, heading } from '../util.js';
+import { rootPath } from '../../shared/seo.js';
 
 export const marquee = () => {
   const set = (hidden) => `<ul class="ticker__set"${hidden ? ' aria-hidden="true"' : ' aria-label="Technologies and topics"'}>${list(ticker, (t) => `<li>${esc(t)}</li>`)}</ul>`;
@@ -11,8 +12,8 @@ const portrait = () =>
     ? `<figure class="about__portrait" data-reveal>
         <div class="about__portrait-frame">
           <picture>
-            <source srcset="${esc(profile.portrait.replace(/\.(jpe?g|png)$/i, '.webp'))}" type="image/webp">
-            <img src="${esc(profile.portrait)}" alt="${esc(profile.portraitAlt)}" width="600" height="720" loading="lazy" decoding="async">
+            <source srcset="${esc(rootPath(profile.portrait.replace(/\.(jpe?g|png)$/i, '.webp')))}" type="image/webp">
+            <img src="${esc(rootPath(profile.portrait))}" alt="${esc(profile.portraitAlt)}" width="600" height="720" loading="lazy" decoding="async">
           </picture>
         </div>
         <figcaption class="label">${esc(profile.name)} · ${esc(profile.location)}</figcaption>

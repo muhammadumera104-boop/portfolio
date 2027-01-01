@@ -51,7 +51,8 @@ export function assertSameSite(req, siteUrl) {
     throw new HttpError(403, 'Bad origin.');
   }
   const allowed = new Set([req.headers.host, safeHost(siteUrl)].filter(Boolean));
-  if (!allowed.has(host) && !/^localhost(:\d+)?$/.test(host)) throw new HttpError(403, 'Requests from other sites are not accepted.');
+  const local = process.env.VERCEL_ENV !== 'production' && /^localhost(:\d+)?$/.test(host); // dev and previews only
+  if (!allowed.has(host) && !local) throw new HttpError(403, 'Requests from other sites are not accepted.');
 }
 
 const safeHost = (url) => {

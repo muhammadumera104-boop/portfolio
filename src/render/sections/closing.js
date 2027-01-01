@@ -120,7 +120,7 @@ export const footer = () => `
       <li><a href="/rss.xml">RSS feed</a></li>
     </ul></div>
     <div class="site-footer__meta">
-      <p>© <span data-year>2026</span> ${esc(profile.name)}</p>
+      <p>© <span data-year>${new Date().getFullYear()}</span> ${esc(profile.name)}</p>
       <p>${esc(profile.location)}</p>
       <a class="link-arrow" href="#main">Back to top ${arrow('up')}</a>
     </div>

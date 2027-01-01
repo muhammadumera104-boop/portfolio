@@ -71,7 +71,7 @@ export const caseStudyRecords = () =>
  * Older or unfinished work that keeps its own page (old links and posts point there) but is not listed with the
  * finished projects.
  */
-export const UNLISTED = new Set(['calculator', 'gu-tech-attendance', 'taskflow', 'mindbridge', 'edutrack', 'allocator', 'clothing-shop-erp']);
+export const UNLISTED = new Set(['calculator', 'gu-tech-attendance', 'taskflow', 'mindbridge', 'edutrack', 'allocator']);
 
 /** Finished projects only, in the order they are shown. */
 export const listedProjects = (items = allBuiltInProjects()) => {
