@@ -5,6 +5,7 @@ import {
   addDoc, updateDoc, increment, serverTimestamp,
 } from 'firebase/firestore';
 import { app, firebaseReady } from './app.js';
+import './app-check.js';
 import { notRemoved } from '../data/removed.js';
 import { newestFirst } from '../shared/utils.js';
 

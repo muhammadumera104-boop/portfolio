@@ -21,7 +21,7 @@ export default handle(async (req) => {
 
   // Save to the dashboard inbox and send the email in parallel; one failing never hides the other.
   const [saved, emailed] = await Promise.all([
-    saveToInbox(process.env.VITE_FIREBASE_PROJECT_ID, parsed.data),
+    saveToInbox(process.env.VITE_FIREBASE_PROJECT_ID, parsed.data, { appCheckToken: String(req.headers['x-firebase-appcheck'] || '') }),
     (async () => {
       let config;
       try {

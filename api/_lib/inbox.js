@@ -28,12 +28,16 @@ export function buildInboxCommit(projectId, { name, email, subject = '', message
 }
 
 /** @returns {Promise<boolean>} true only when Firestore confirmed the write */
-export async function saveToInbox(projectId, data, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
+export async function saveToInbox(projectId, data, { fetchImpl = fetch, timeoutMs = 8000, appCheckToken = '' } = {}) {
   if (!projectId) return false;
+  const headers = { 'Content-Type': 'application/json' };
+  // The visitor's App Check token, passed on so the write still works once App Check is enforced. Only a
+  // plausible JWT is forwarded; Firestore itself verifies it.
+  if (/^[\w-]+\.[\w-]+\.[\w-]+$/.test(appCheckToken) && appCheckToken.length < 4096) headers['X-Firebase-AppCheck'] = appCheckToken;
   try {
     const response = await fetchImpl(`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents:commit`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       signal: AbortSignal.timeout(timeoutMs),
       body: JSON.stringify(buildInboxCommit(projectId, data)),
     });

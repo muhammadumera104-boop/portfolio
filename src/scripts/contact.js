@@ -111,6 +111,15 @@ export function initContactForm() {
   });
 }
 
+async function appCheckToken() {
+  try {
+    const { appCheckToken: get } = await import('../firebase/app-check.js');
+    return await get();
+  } catch {
+    return '';
+  }
+}
+
 async function saveToInbox(data) {
   try {
     const { sendContactMessage } = await import('../firebase/api.js');
@@ -127,9 +136,12 @@ async function sendToServer(data) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = await appCheckToken();
+    if (token) headers['X-Firebase-AppCheck'] = token; // the server passes it on, so its inbox save passes App Check
     const response = await fetch('/api/notify', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(data),
       signal: controller.signal,
     });

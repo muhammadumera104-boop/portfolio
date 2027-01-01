@@ -47,3 +47,21 @@ describe('saveToInbox', () => {
     expect(await saveToInbox('', data, { fetchImpl: async () => ({ ok: true }) })).toBe(false);
   });
 });
+
+describe('saveToInbox App Check', () => {
+  const capture = () => {
+    const calls = [];
+    return { calls, fetchImpl: async (url, init) => { calls.push(init); return { ok: true }; } };
+  };
+  it('passes a well-formed App Check token on to Firestore', async () => {
+    const { calls, fetchImpl } = capture();
+    await saveToInbox('p', data, { fetchImpl, appCheckToken: 'aaa.bbb.ccc' });
+    expect(calls[0].headers['X-Firebase-AppCheck']).toBe('aaa.bbb.ccc');
+  });
+  it('drops a missing or malformed token', async () => {
+    const { calls, fetchImpl } = capture();
+    await saveToInbox('p', data, { fetchImpl });
+    await saveToInbox('p', data, { fetchImpl, appCheckToken: 'bad token\r\nX: y' });
+    expect(calls.every((c) => !('X-Firebase-AppCheck' in c.headers))).toBe(true);
+  });
+});

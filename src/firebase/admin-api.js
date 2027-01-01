@@ -10,6 +10,7 @@ import {
   signOut, sendEmailVerification,
 } from 'firebase/auth';
 import { app, firebaseReady, adminEmail } from './app.js';
+import './app-check.js';
 import { buildSeed } from '../data/seed.js';
 import { uploadToCloudinary } from '../shared/cloudinary.js';
 
